@@ -26,7 +26,38 @@ export function hasAccess(p: { trial_started_at: string | null; premium_until: s
   return Date.now() <= Date.parse(p.trial_started_at ?? p.created_at) + TRIAL_DAYS * DAY;
 }
 
-export async function generateForUser(admin: SupabaseClient, userId: string, opts: { mood: Mood; weather: Weather; day: string; models?: string[]; timeoutMs?: number }): Promise<GenerateResult> {
+type GenerateOpts = { mood: Mood; weather: Weather; day: string; models?: string[]; timeoutMs?: number };
+const LOCK_STALE_MS = 60_000;
+
+/**
+ * Une seule génération à la fois par personne, jour et humeur (table outfit_jobs) : si une autre demande est
+ * déjà en train de composer, on attend ses looks au lieu d'en composer (et payer) une deuxième série.
+ */
+export async function generateForUser(admin: SupabaseClient, userId: string, opts: GenerateOpts): Promise<GenerateResult> {
+  const key = { user_id: userId, for_date: opts.day, mood: opts.mood };
+  const { error } = await admin.from('outfit_jobs').insert(key);
+  if (error?.code === '23505') {
+    const { data: job } = await admin.from('outfit_jobs').select('started_at').match(key).maybeSingle();
+    if (job && Date.now() - Date.parse(job.started_at) < LOCK_STALE_MS) {
+      for (let i = 0; i < 20; i++) {
+        await new Promise((r) => setTimeout(r, 1000));
+        const { data: ready } = await admin.from('outfits').select('id, name, vibe, tip, garment_ids, mood, status')
+          .eq('user_id', userId).eq('for_date', opts.day).eq('source', 'ai').eq('mood', opts.mood).neq('status', 'disliked').order('position');
+        if (ready?.length) return { outfits: ready, cached: true };
+        const { data: still } = await admin.from('outfit_jobs').select('started_at').match(key).maybeSingle();
+        if (!still) break; // l'autre demande a fini sans looks : on tente nous-mêmes
+      }
+    }
+    await admin.from('outfit_jobs').upsert({ ...key, started_at: new Date().toISOString() }); // verrou périmé ou libéré
+  }
+  try {
+    return await generateUnlocked(admin, userId, opts);
+  } finally {
+    await admin.from('outfit_jobs').delete().match(key);
+  }
+}
+
+async function generateUnlocked(admin: SupabaseClient, userId: string, opts: GenerateOpts): Promise<GenerateResult> {
   const { mood, weather, day } = opts;
   const user = { id: userId }; // même écriture que dans les fonctions
   // 0. Essai de 7 jours (depuis l'inscription) ou abonnement Premium en cours ; sinon, plus de looks.

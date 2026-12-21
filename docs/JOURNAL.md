@@ -232,3 +232,10 @@ Appli : règle commune src/lib/firstLook.ts (haut + bas ou robe + chaussures) ; 
 sur l'écran d'ajout et bouton « Voir mon premier look » dès que c'est complet (plus besoin de 10 pièces) ; écran du
 jour et garde-robe disent précisément ce qui manque ; notification du matin sans look = « Il ne te manque plus que… »
 et ouvre l'écran d'ajout au toucher. Mise à jour 0.4 publiée.
+
+## 2026-12-21 — [cloud] 1er vrai matin du fondateur : réussi + bug de doublon corrigé
+Données : looks composés, « Superposition urbaine » portée, un look refusé, notification avec le nom du look à
+7 h 30. Bug vu dans les données : à l'ouverture, 2 demandes simultanées → 2 séries de looks pour la même humeur
+(coût IA doublé). Corrigé : verrou serveur (migration 0008, table outfit_jobs, la 2e demande attend les looks de la
+1re) + une seule demande en cours par jour/humeur dans l'appli (src/lib/ai.ts). Testé : 2 appels simultanés → 3 looks
+en base, mêmes looks des deux côtés. Mise à jour 0.4.1.

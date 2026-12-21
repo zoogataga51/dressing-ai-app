@@ -66,7 +66,19 @@ type OutfitRow = { id: string; name: string; vibe: string | null; tip: string | 
  * Looks du jour composés par l'IA. Renvoie null si l'IA n'a rien pu proposer :
  * l'appli utilise alors le moteur par règles.
  */
-export async function fetchAiOutfits(mood: Mood, weather: Weather, wardrobe: Garment[]): Promise<Outfit[] | null> {
+const inflight = new Map<string, Promise<Outfit[] | null>>();
+
+/** Une seule demande à la fois pour un même jour et une même humeur (l'écran peut se redessiner pendant l'attente). */
+export function fetchAiOutfits(mood: Mood, weather: Weather, wardrobe: Garment[]): Promise<Outfit[] | null> {
+  const key = `${localDate()}:${mood}`;
+  const pending = inflight.get(key);
+  if (pending) return pending;
+  const p = fetchAiOutfitsOnce(mood, weather, wardrobe).finally(() => inflight.delete(key));
+  inflight.set(key, p);
+  return p;
+}
+
+async function fetchAiOutfitsOnce(mood: Mood, weather: Weather, wardrobe: Garment[]): Promise<Outfit[] | null> {
   if (!supabase) return null;
   try {
     const { data, error } = await supabase.functions.invoke<{ outfits: OutfitRow[]; fallback?: boolean }>('generate-outfits', {
