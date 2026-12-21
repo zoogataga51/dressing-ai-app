@@ -69,13 +69,28 @@ Deno.serve(async () => {
     if (since > 14 || p.last_push_on === day) continue;
     const { data: look } = await admin.from('outfits').select('name, vibe').eq('user_id', p.id).eq('for_date', day)
       .eq('source', 'ai').eq('mood', 'free').order('position').limit(1).maybeSingle();
+    // Pas de look : on dit précisément ce qui manque (même règle que src/lib/firstLook.ts), sans promettre de looks.
+    let fallback = 'Ouvre l’appli : ton styliste compose tes looks du jour ✦';
+    if (!look) {
+      const { data: g } = await admin.from('garments').select('category').eq('user_id', p.id).eq('archived', false);
+      const has = (c: string) => (g ?? []).some((x) => x.category === c);
+      const missing = [
+        ...(!has('dress') && !has('top') ? ['un haut'] : []),
+        ...(!has('dress') && !has('bottom') ? ['un bas'] : []),
+        ...(!has('shoes') ? ['une paire de chaussures'] : []),
+      ];
+      if (missing.length) {
+        const list = missing.length === 1 ? missing[0] : `${missing.slice(0, -1).join(', ')} et ${missing[missing.length - 1]}`;
+        fallback = `Il ne te manque plus que ${list} pour recevoir ton premier look. Une photo suffit 📸`;
+      }
+    }
     const message = {
       to: p.push_token,
       title: p.first_name ? `Bonjour ${p.first_name} !` : 'Bonjour !',
-      body: look ? `Ton look du jour : ${look.name}. ${look.vibe ?? ''}`.trim() : 'Tes looks du jour t’attendent ✦',
+      body: look ? `Ton look du jour : ${look.name}. ${look.vibe ?? ''}`.trim() : fallback,
       sound: 'default',
       channelId: 'morning',
-      data: { url: '/' },
+      data: { url: look ? '/' : '/ajout' },
     };
     const r = await fetch('https://exp.host/--/api/v2/push/send', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(message),

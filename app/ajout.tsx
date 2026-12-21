@@ -12,6 +12,7 @@ import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { Button, Chip, IconButton, ProgressBar, Screen, Sticker } from '@/components/ui';
 import { analyzeGarment, type GarmentGuess } from '@/lib/ai';
+import { missingForFirstLook } from '@/lib/firstLook';
 import { track } from '@/lib/analytics';
 import { newId, useStore } from '@/state/AppStore';
 import { useAuth } from '@/state/AuthStore';
@@ -38,7 +39,7 @@ export default function AddGarmentScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { onboarding } = useLocalSearchParams<{ onboarding?: string }>();
-  const { addGarment } = useStore();
+  const { addGarment, wardrobe } = useStore();
   const { userId } = useAuth();
 
   const [photo, setPhoto] = useState<string | null>(null);
@@ -83,6 +84,14 @@ export default function AddGarmentScreen() {
   const set = (patch: Partial<GarmentGuess>) => setGuess((g) => (g ? { ...g, ...patch, ...('category' in patch || 'colorName' in patch ? { label: undefined } : {}) } : g));
   const inOnboarding = onboarding === '1';
   const remaining = Math.max(0, TARGET - added);
+  // Premier look possible dès qu'il y a un haut + un bas (ou une robe) + des chaussures.
+  const missing = missingForFirstLook(wardrobe);
+  const firstLookReady = missing.length === 0;
+  const CHECKLIST = [
+    { key: 'top', label: 'Un haut', done: !missing.some((m) => m.category === 'top') },
+    { key: 'bottom', label: 'Un bas', done: !missing.some((m) => m.category === 'bottom') },
+    { key: 'shoes', label: 'Des chaussures', done: !missing.some((m) => m.category === 'shoes') },
+  ];
 
   return (
     <Screen edges={['top', 'bottom']}>
@@ -93,15 +102,31 @@ export default function AddGarmentScreen() {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 32 }}>
-        {inOnboarding ? (
-          <View style={{ backgroundColor: colors.inverse, borderRadius: 18, padding: 14, gap: 8 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <AppText variant="smallStrong" color={colors.onInverse}>
-                {remaining > 0 ? `Encore ${remaining} ${remaining > 1 ? 'pièces' : 'pièce'} avant ton premier look` : 'Ton premier look est prêt !'}
-              </AppText>
-              <AppText style={{ fontFamily: fonts.display, fontSize: 13 }} color={colors.onInverse}>{added}/{TARGET}</AppText>
+        {inOnboarding || !firstLookReady ? (
+          <View style={{ backgroundColor: colors.inverse, borderRadius: 18, padding: 14, gap: 10 }}>
+            <AppText variant="smallStrong" color={colors.onInverse}>
+              {firstLookReady ? 'Ton premier look est possible !' : 'Pour ton premier look, il te faut :'}
+            </AppText>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {CHECKLIST.map((c) => (
+                <View key={c.key} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 7, paddingHorizontal: 8, borderRadius: 12,
+                  backgroundColor: c.done ? colors.accent : colors.onInverse + '1F' }}>
+                  <Icon name={c.done ? 'check' : 'plus'} size={13} color={c.done ? colors.onAccent : colors.onInverse} strokeWidth={2.6} />
+                  <AppText variant="tiny" color={c.done ? colors.onAccent : colors.onInverse} style={{ fontFamily: fonts.bodyBold }} numberOfLines={1}>{c.label}</AppText>
+                </View>
+              ))}
             </View>
-            <ProgressBar value={added / TARGET} color={colors.highlight} track={colors.onInverse + "33"} />
+            {inOnboarding ? (
+              <>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <AppText variant="tiny" color={colors.onInverse} style={{ opacity: 0.8 }}>
+                    {remaining > 0 ? 'Vise 10 à 15 pièces pour des looks variés' : 'Belle garde-robe de départ !'}
+                  </AppText>
+                  <AppText variant="tiny" color={colors.onInverse} style={{ fontFamily: fonts.bodyBold }}>{added}/{TARGET}</AppText>
+                </View>
+                <ProgressBar value={added / TARGET} color={colors.highlight} track={colors.onInverse + '33'} />
+              </>
+            ) : null}
           </View>
         ) : null}
 
@@ -170,9 +195,10 @@ export default function AddGarmentScreen() {
           </Animated.View>
         ) : null}
 
-        {inOnboarding && remaining === 0 ? (
-          <Animated.View entering={ZoomIn.springify()}>
-            <Button label="Voir mon premier look" kind="accent" icon="sparkle" onPress={() => router.replace('/(tabs)')} />
+        {inOnboarding && firstLookReady && !photo ? (
+          <Animated.View entering={ZoomIn.springify()} style={{ gap: 6 }}>
+            <Button label="Voir mon premier look" kind="accent" icon="sparkle" onPress={() => { track('first_look_opened', { pieces: wardrobe.length }); router.replace('/(tabs)'); }} />
+            {remaining > 0 ? <AppText variant="small" muted style={{ textAlign: 'center' }}>Ou continue d’ajouter des pièces : plus tu en as, plus tes looks sont variés.</AppText> : null}
           </Animated.View>
         ) : null}
         {!inOnboarding && added > 0 && !photo ? (

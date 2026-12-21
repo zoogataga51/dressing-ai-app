@@ -14,6 +14,7 @@ import { MOCK_WEATHER } from '@/data/mock';
 import { outfitTint, readableMutedOn, readableOn } from '@/lib/color';
 import { getAccess } from '@/lib/access';
 import { fetchAiOutfits } from '@/lib/ai';
+import { missingForFirstLook, missingSentence } from '@/lib/firstLook';
 import { track } from '@/lib/analytics';
 import { supabase } from '@/lib/supabase';
 import { localDate } from '@/lib/date';
@@ -185,9 +186,14 @@ export default function TodayScreen() {
           </View>
         ) : outfits.length === 0 ? (
           <View style={{ marginHorizontal: SIDE, padding: 20, borderRadius: 28, backgroundColor: colors.surface, gap: 8 }}>
-            <AppText variant="heading">Encore quelques pièces</AppText>
-            <AppText muted>Ajoute au moins un haut, un bas et une paire de chaussures pour recevoir ton premier look.</AppText>
-            <Button label="Ajouter des pièces" icon="camera" onPress={() => router.push('/ajout')} style={{ marginTop: 6 }} />
+            <AppText variant="heading">Ton premier look t’attend</AppText>
+            {missingForFirstLook(wardrobe).length ? (
+              <AppText muted>Il te manque encore <AppText variant="bodyStrong">{missingSentence(missingForFirstLook(wardrobe))}</AppText> pour composer une tenue complète.</AppText>
+            ) : (
+              <AppText muted>Ajoute quelques pièces de plus pour que ton styliste ait le choix.</AppText>
+            )}
+            <Button label={missingForFirstLook(wardrobe).length ? `Ajouter ${missingForFirstLook(wardrobe)[0].label}` : 'Ajouter des pièces'} icon="camera"
+              onPress={() => router.push('/ajout')} style={{ marginTop: 6 }} />
           </View>
         ) : (
           <Animated.FlatList

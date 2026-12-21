@@ -20,6 +20,7 @@ export type EventName =
   | 'onboarding_duel'
   | 'onboarding_done'
   | 'garment_added'
+  | 'first_look_opened'
   | 'garment_ai_override'
   | 'garment_edited'
   | 'garment_removed'

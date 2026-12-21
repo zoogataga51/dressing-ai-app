@@ -5,7 +5,8 @@ import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { DMSerifDisplay_400Regular } from '@expo-google-fonts/dm-serif-display/400Regular';
 import { useFonts } from 'expo-font';
-import { SplashScreen, Stack } from 'expo-router';
+import * as Notifications from 'expo-notifications';
+import { SplashScreen, Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -24,6 +25,14 @@ function RootStack() {
   useEffect(() => {
     if (fontsLoaded && ready) SplashScreen.hideAsync().catch(() => {});
   }, [fontsLoaded, ready]);
+
+  // Toucher une notification ouvre l'écran qu'elle désigne (look du jour, ou ajout d'une pièce manquante).
+  const router = useRouter();
+  const lastNotification = Notifications.useLastNotificationResponse();
+  useEffect(() => {
+    const url = lastNotification?.notification.request.content.data?.url;
+    if (fontsLoaded && ready && typeof url === 'string' && url.startsWith('/')) router.push(url as never);
+  }, [lastNotification, fontsLoaded, ready, router]);
 
   if (!fontsLoaded || !ready) return null;
 

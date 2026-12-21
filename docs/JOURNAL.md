@@ -223,3 +223,12 @@ docs/store/ (App Store 1320×2868, Google Play 1080×2160), générés par scrip
 ## 2026-11-23 — [cloud] Fin de la liste côté Claude
 Relecture : détail d'un look signale les pièces retirées de la garde-robe. Mise à jour 0.3.2. PASSATION.md réécrite
 (état complet, restes facultatifs, suite). Claude attend les retours de test et le signal du fondateur pour Apple/Google.
+
+## 2026-12-21 — [cloud] Retour du fondateur après un mois (partiels) + premier look
+Constat dans les données : le fondateur avait 10 pièces mais aucune chaussure → aucun look possible ; 7 notifications
+génériques (24–30 nov) promettaient des looks inexistants ; essai expiré le 30 nov. Actions : accès bêta
+(premium_until 2027-03-31, premium_product « beta-fondateur ») ; le fondateur a ajouté 2 paires de chaussures.
+Appli : règle commune src/lib/firstLook.ts (haut + bas ou robe + chaussures) ; checklist « Haut / Bas / Chaussures »
+sur l'écran d'ajout et bouton « Voir mon premier look » dès que c'est complet (plus besoin de 10 pièces) ; écran du
+jour et garde-robe disent précisément ce qui manque ; notification du matin sans look = « Il ne te manque plus que… »
+et ouvre l'écran d'ajout au toucher. Mise à jour 0.4 publiée.

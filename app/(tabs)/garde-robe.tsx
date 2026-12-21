@@ -7,6 +7,7 @@ import { GarmentTile } from '@/components/GarmentTile';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { Chip, IconButton, Screen } from '@/components/ui';
+import { missingForFirstLook, missingSentence } from '@/lib/firstLook';
 import { useStore } from '@/state/AppStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, motion, space } from '@/theme/tokens';
@@ -56,7 +57,15 @@ export default function WardrobeScreen() {
                 paddingHorizontal: 14, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text }} />
           </Animated.View>
         ) : null}
-        {!searching && forgotten > 0 ? (
+        {!searching && missingForFirstLook(wardrobe).length ? (
+          <PressableScale onPress={() => router.push('/ajout')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.inverse, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 }}>
+            <Icon name="camera" size={20} color={colors.onInverse} />
+            <AppText variant="smallStrong" color={colors.onInverse} style={{ flex: 1 }}>
+              Pour ton premier look, ajoute {missingSentence(missingForFirstLook(wardrobe))}.
+            </AppText>
+            <Icon name="chevronRight" size={18} color={colors.onInverse} />
+          </PressableScale>
+        ) : !searching && forgotten > 0 ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.highlight, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, transform: [{ rotate: '-1deg' }] }}>
             <Icon name="sparkle" size={20} color={colors.onHighlight} />
             <AppText variant="smallStrong" color={colors.onHighlight} style={{ flex: 1 }}>
