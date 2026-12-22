@@ -239,3 +239,8 @@ Données : looks composés, « Superposition urbaine » portée, un look refusé
 (coût IA doublé). Corrigé : verrou serveur (migration 0008, table outfit_jobs, la 2e demande attend les looks de la
 1re) + une seule demande en cours par jour/humeur dans l'appli (src/lib/ai.ts). Testé : 2 appels simultanés → 3 looks
 en base, mêmes looks des deux côtés. Mise à jour 0.4.1.
+
+## 2026-12-22 — [cloud] Branche fusionnée dans main
+À la demande du fondateur, tout le travail de `claude/laughing-euler-4223mr` est fusionné dans `main` (avance rapide,
+sans conflit). `main` est de nouveau la version de référence. Sur le PC : `git pull` puis `npm install`
+(nouveaux paquets) avant de relancer Expo.
