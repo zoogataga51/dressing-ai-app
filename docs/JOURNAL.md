@@ -244,3 +244,8 @@ en base, mêmes looks des deux côtés. Mise à jour 0.4.1.
 À la demande du fondateur, tout le travail de `claude/laughing-euler-4223mr` est fusionné dans `main` (avance rapide,
 sans conflit). `main` est de nouveau la version de référence. Sur le PC : `git pull` puis `npm install`
 (nouveaux paquets) avant de relancer Expo.
+
+## 2026-12-22 — [cloud] main vérifiée + report régulier dans main
+Copie neuve de main : npm ci, TypeScript, exports iOS et Android OK. Serveur : 6 fonctions actives, 2 tâches
+programmées sans échec, test de bout en bout OK (compte temporaire supprimé). Site : 3 pages en ligne.
+Accord permanent du fondateur : reporter le travail dans main après chaque lot vérifié (règle dans CLAUDE.md).
