@@ -1,6 +1,18 @@
 # Audit visuel et UX — 22 décembre 2026
 
-**Statut : constat seulement. Rien n'a été corrigé dans l'appli ; les corrections attendent l'accord du fondateur.**
+**Statut : lot 1 corrigé le 22 décembre 2026 (les 2 bloquants compris). Lots 2 à 5 : en attente de l'accord du fondateur.**
+
+| Lot 1 | Ce qui a changé | Avant / après |
+|---|---|---|
+| B1 | Pendant la bêta, tout est gratuit sans limite de durée (appli et serveur). Plus d'écran d'achat ni de code promo sans issue. | [image](audit/lot1/1-essai-fini.jpg) |
+| C1 | Plus jamais de température inventée : dernière météo connue (moins de 24 h) avec son heure, sinon « Météo indisponible ». Ville vérifiée à la saisie, avec la région (Saint-Denis 93 n'est plus confondu avec La Réunion). | [image](audit/lot1/2-meteo.jpg) |
+| C5 | « Refaire le questionnaire » lisible en mode sombre. | [image](audit/lot1/3-textes-lisibles.jpg) |
+| C6 | Météo, « Galerie » et accueil ne débordent plus avec un grand texte ou un nom long. | [image](audit/lot1/3-textes-lisibles.jpg) |
+| C7 | Le message « code incorrect » est au-dessus des cases et toujours visible. | [image](audit/lot1/3-textes-lisibles.jpg) |
+| C8 | IA en panne : message clair, bouton « Réessayer », rien de coché d'avance ; type, couleur et saison obligatoires. | [image](audit/lot1/4-ajout-ia-en-panne.jpg) |
+| C21 | Conditions d'utilisation corrigées : inscription sans e-mail, bêta gratuite. | — |
+
+Les tableaux ci-dessous décrivent l'appli **avant** correction.
 
 ## Comment l'audit a été fait
 
@@ -121,6 +133,7 @@ l'abonnement, bords de papier sur certaines photos fictives.
 3. **Lot 3, ajout, garde-robe et historique** : A6, B3, B8, B9, B10, C9, C10, C11, C14, C15.
 4. **Lot 4, inscription** : A4, A5, B2, B5, B6, C12, C13, A11.
 5. **Lot 5, finitions** : A7, A8, A9, A10, C16, C18, C19, C20.
-6. **À décider à part** : A2, le détourage des photos (coût et outil à étudier).
+6. **À part** : A2, le détourage des photos. Déjà décidé (docs/ARCHITECTURE.md) : sur le téléphone, gratuit, mais
+   impossible dans Expo Go ; il attend la vraie version installée, donc le compte Apple Developer.
 
 Après chaque lot : mêmes captures refaites et comparées avant / après (`scripts/audit-ux`).

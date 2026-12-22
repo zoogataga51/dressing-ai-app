@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, ScrollView, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { AppText } from '@/components/AppText';
 import { PressableScale } from '@/components/PressableScale';
 import { Button, Screen, Sticker } from '@/components/ui';
+import { FREE_BETA } from '@/lib/access';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/state/AuthStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -30,7 +31,7 @@ export default function Welcome() {
   };
   return (
     <Screen edges={['top', 'bottom']}>
-      <View style={{ flex: 1, paddingHorizontal: 24, paddingBottom: 16, justifyContent: 'space-between' }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, gap: 28, paddingHorizontal: 24, paddingBottom: 16, justifyContent: 'space-between' }}>
         <View style={{ paddingTop: 40, gap: 18 }}>
           <Animated.View entering={FadeInDown.duration(motion.slow)}>
             <AppText variant="eyebrow" color={colors.primary} style={{ fontFamily: fonts.bodyBold, letterSpacing: 2 }}>Dressing AI</AppText>
@@ -45,7 +46,7 @@ export default function Welcome() {
               Chaque matin, 3 tenues composées avec ta garde-robe, la météo et ton humeur. Fini le « je n’ai rien à me mettre ».
             </AppText>
           </Animated.View>
-          <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
             <Animated.View entering={ZoomIn.delay(350).springify()}><Sticker label="3 looks / jour" rotate={-4} /></Animated.View>
             <Animated.View entering={ZoomIn.delay(450).springify()}><Sticker label="Météo incluse" tone="highlight" icon="sun" rotate={3} /></Animated.View>
           </View>
@@ -53,7 +54,7 @@ export default function Welcome() {
 
         <Animated.View entering={FadeInDown.delay(300).duration(motion.slow)} style={{ gap: 10 }}>
           <Button label="Créer mon profil de style" loading={busy} onPress={start} />
-          <AppText variant="small" muted style={{ textAlign: 'center' }}>Environ 3 minutes · 7 jours d’essai gratuit</AppText>
+          <AppText variant="small" muted style={{ textAlign: 'center' }}>Environ 3 minutes · {FREE_BETA ? 'gratuit pendant la bêta' : '7 jours d’essai gratuit'}</AppText>
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 4, marginTop: 6 }}>
             <PressableScale onPress={() => router.push('/onboarding/connexion?mode=login')} style={{ paddingVertical: 8, paddingHorizontal: 6 }}>
               <AppText variant="bodyStrong" color={colors.primary}>J’ai déjà un compte</AppText>
@@ -64,7 +65,7 @@ export default function Welcome() {
             </PressableScale>
           </View>
         </Animated.View>
-      </View>
+      </ScrollView>
     </Screen>
   );
 }

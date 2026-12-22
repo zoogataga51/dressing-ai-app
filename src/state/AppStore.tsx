@@ -24,6 +24,9 @@ export type DuelChoice = { duelId: string; picked: 'a' | 'b' | 'none' };
 export type Profile = {
   firstName: string;
   city: string;
+  /** Coordonnées de la ville choisie dans la liste (absentes si la ville a été saisie sans réseau). */
+  latitude?: number;
+  longitude?: number;
   notificationTime: string; // « 07:30 »
   onboarded: boolean;
   onboardedAt?: string;
@@ -47,7 +50,7 @@ type Store = State & {
   addGarment: (g: Garment) => void;
   updateGarment: (id: string, patch: Partial<Garment>) => void;
   removeGarment: (id: string) => void;
-  wearOutfit: (outfit: Outfit, mood: Mood, tempC: number) => void;
+  wearOutfit: (outfit: Outfit, mood: Mood, tempC?: number) => void;
   /** Recharge depuis la base (tirer pour rafraîchir, retour dans l'appli). */
   refresh: () => Promise<void>;
   /** Efface les données de ce téléphone (déconnexion, suppression du compte, fin de la démo). */

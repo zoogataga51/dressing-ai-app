@@ -52,7 +52,7 @@ export default function LookScreen() {
             <AppText style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 33 }} color={ink}>{entry.outfit.name}</AppText>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Sticker label={mood} rotate={-3} />
-              <Sticker tone="highlight" label={`${entry.tempC}°`} rotate={3} />
+              {entry.tempC != null ? <Sticker tone="highlight" label={`${entry.tempC}°`} rotate={3} /> : null}
             </View>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

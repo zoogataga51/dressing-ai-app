@@ -65,7 +65,7 @@ export default function PaywallScreen() {
   const [prices, setPrices] = useState<Plan[]>([]);
   const [busy, setBusy] = useState(false);
   const access = getAccess(profile);
-  const price = (id: 'year' | 'month') => prices.find((p) => p.id === id)?.price ?? (id === 'year' ? '39,99 €' : '6,99 €');
+  const price = (id: 'year' | 'month') => prices.find((p) => p.id === id)?.price ?? (id === 'year' ? '39,99 €' : '6,99 €');
   useEffect(() => { track('paywall_view', { state: access.state }); getPlans().then(setPrices); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const unlocked = (until: string | null) => {
@@ -133,23 +133,36 @@ export default function PaywallScreen() {
         <Animated.View entering={ZoomIn.delay(250).springify()} style={{ position: 'absolute', right: 18, bottom: -16 }}>
           <View style={{ backgroundColor: colors.accent, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 9, transform: [{ rotate: '-5deg' }] }}>
             <AppText style={{ fontFamily: fonts.bodyBold, fontSize: 14 }} color={colors.onAccent}>
-              {access.state === 'premium' ? 'Premium' : access.state === 'trial' ? `${access.daysLeft} ${access.daysLeft > 1 ? 'jours' : 'jour'} d’essai` : 'Essai terminé'}
+              {access.state === 'beta' ? 'Bêta gratuite' : access.state === 'premium' ? 'Premium' : access.state === 'trial' ? `${access.daysLeft} ${access.daysLeft > 1 ? 'jours' : 'jour'} d’essai` : 'Essai terminé'}
             </AppText>
           </View>
         </Animated.View>
       </View>
 
       <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 20, paddingTop: 34, gap: 10 }}>
-          {access.state === 'premium' ? null : PLANS.map((p) => <PlanCard key={p.id} plan={p} price={price(p.id)} selected={plan === p.id} onPress={() => setPlan(p.id)} />)}
-          <View style={{ flex: 1, minHeight: 16 }} />
-          <Button label={cta} loading={busy} onPress={access.state === 'premium' ? () => Linking.openURL(MANAGE_URL) : subscribe} />
-          <AppText variant="small" muted style={{ textAlign: 'center', fontSize: 12 }}>{note}</AppText>
-          {!PURCHASES_ENABLED ? <AppText variant="small" muted style={{ textAlign: 'center', fontSize: 12 }}>Version bêta : le paiement sera activé à la sortie sur les stores.</AppText> : null}
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 20 }}>
-            <PressableScale onPress={onCode} style={{ paddingVertical: 10 }}><AppText variant="smallStrong" color={colors.primary}>J’ai un code promo</AppText></PressableScale>
-            <PressableScale onPress={onRestore} style={{ paddingVertical: 10 }}><AppText variant="smallStrong" color={colors.primary}>Restaurer mes achats</AppText></PressableScale>
-          </View>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, padding: 20, paddingTop: 34, gap: 10 }}>
+          {access.state === 'beta' ? (
+            // Pendant la bêta : rien à acheter, donc ni offre ni code promo qui ne mèneraient nulle part.
+            <>
+              <AppText variant="title">Tout est gratuit pendant la bêta.</AppText>
+              <AppText muted style={{ fontSize: 16, lineHeight: 23 }}>Profite de tous tes looks, sans limite de durée et sans carte bancaire.</AppText>
+              <AppText muted style={{ fontSize: 16, lineHeight: 23 }}>À la sortie de l’appli, Premium coûtera {price('month')} par mois ou {price('year')} par an. On te préviendra avant, et rien ne sera prélevé sans ton accord.</AppText>
+              <View style={{ flex: 1, minHeight: 16 }} />
+              <Button label="Voir mes looks" onPress={() => router.replace('/(tabs)')} />
+            </>
+          ) : (
+            <>
+              {access.state === 'premium' ? null : PLANS.map((p) => <PlanCard key={p.id} plan={p} price={price(p.id)} selected={plan === p.id} onPress={() => setPlan(p.id)} />)}
+              <View style={{ flex: 1, minHeight: 16 }} />
+              <Button label={cta} loading={busy} onPress={access.state === 'premium' ? () => Linking.openURL(MANAGE_URL) : subscribe} />
+              <AppText variant="small" muted style={{ textAlign: 'center', fontSize: 12 }}>{note}</AppText>
+              {!PURCHASES_ENABLED ? <AppText variant="small" muted style={{ textAlign: 'center', fontSize: 12 }}>Version bêta : le paiement sera activé à la sortie sur les stores.</AppText> : null}
+              <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 20 }}>
+                <PressableScale onPress={onCode} style={{ paddingVertical: 10 }}><AppText variant="smallStrong" color={colors.primary}>J’ai un code promo</AppText></PressableScale>
+                <PressableScale onPress={onRestore} style={{ paddingVertical: 10 }}><AppText variant="smallStrong" color={colors.primary}>Restaurer mes achats</AppText></PressableScale>
+              </View>
+            </>
+          )}
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 16 }}>
             <PressableScale onPress={() => router.push('/legal/cgu')} style={{ paddingVertical: 6 }}><AppText variant="tiny" muted>Conditions d’utilisation</AppText></PressableScale>
             <PressableScale onPress={() => router.push('/legal/confidentialite')} style={{ paddingVertical: 6 }}><AppText variant="tiny" muted>Confidentialité</AppText></PressableScale>

@@ -34,6 +34,8 @@ export type ThemeColors = {
   onHighlight: string;
   inverse: string;
   onInverse: string;
+  /** Texte d'action posé sur une carte `inverse` (foncée en mode clair, claire en mode sombre). */
+  onInverseAccent: string;
   /** Couleur de marque, identique en mode clair et sombre (en-tête Premium). */
   brand: string;
   onBrand: string;
@@ -60,6 +62,7 @@ export const lightColors: ThemeColors = {
   onHighlight: palette.ink,
   inverse: palette.ink,
   onInverse: palette.paper,
+  onInverseAccent: palette.sand,
   brand: palette.night,
   onBrand: palette.white,
   chipBorder: '#D8D5CE',
@@ -85,6 +88,7 @@ export const darkColors: ThemeColors = {
   onHighlight: palette.ink,
   inverse: '#EEF0F6',
   onInverse: '#0F1320',
+  onInverseAccent: palette.night,
   brand: palette.night,
   onBrand: palette.white,
   chipBorder: '#2E3548',

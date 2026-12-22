@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
 import Animated, { FadeInRight, FadeOutLeft, useAnimatedStyle, withSpring, withTiming } from 'react-native-reanimated';
 import { AppText } from '@/components/AppText';
+import { CityField, useCityChoice } from '@/components/CityField';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { Button, IconButton, Screen } from '@/components/ui';
@@ -43,7 +44,8 @@ export default function QuestionnaireScreen() {
   const auth = useAuth();
   const [step, setStep] = useState(0);
   const [answers, setLocal] = useState<Record<string, string[]>>(profile.answers);
-  const [text, setText] = useState<Record<string, string>>({ firstName: profile.firstName, city: profile.city });
+  const [text, setText] = useState<Record<string, string>>({ firstName: profile.firstName });
+  const city = useCityChoice({ city: profile.city, latitude: profile.latitude, longitude: profile.longitude });
 
   // Les options suivent le rayon choisi (Homme : pas de robe, talons, ballerines ni voile).
   const rayon = rayonOf(answers);
@@ -51,7 +53,7 @@ export default function QuestionnaireScreen() {
   const q: Question = QUESTIONS[step];
   const current = answers[q.id] ?? [];
   const isLast = step === QUESTIONS.length - 1;
-  const canContinue = q.optional || (q.kind === 'text' ? (text[q.id] ?? '').trim().length > 0 : current.length > 0);
+  const canContinue = q.optional || (q.id === 'city' ? !!city.choice : q.kind === 'text' ? (text[q.id] ?? '').trim().length > 0 : current.length > 0);
 
   // Première question : retour à l'écran d'avant (Profil, si on refait le questionnaire) ou à l'accueil.
   // Un compte sans e-mail tout juste créé et encore vide est simplement abandonné.
@@ -78,7 +80,7 @@ export default function QuestionnaireScreen() {
     track('onboarding_question', { step: step + 1, id: q.id });
     if (isLast) {
       setAnswers(sanitizeAnswers(latest));
-      updateProfile({ firstName: (text.firstName ?? '').trim(), city: (text.city ?? '').trim() || 'Paris' });
+      updateProfile({ firstName: (text.firstName ?? '').trim(), latitude: undefined, longitude: undefined, ...(city.choice ?? { city: profile.city || 'Paris' }) });
       router.push('/onboarding/duels');
     } else setStep((s) => Math.min(QUESTIONS.length - 1, s + 1));
   };
@@ -106,7 +108,9 @@ export default function QuestionnaireScreen() {
               {q.subtitle ? <AppText muted>{q.subtitle}</AppText> : null}
             </View>
 
-            {q.kind === 'text' ? (
+            {q.id === 'city' ? (
+              <CityField state={city} onSubmit={() => goNext()} />
+            ) : q.kind === 'text' ? (
               <TextInput
                 autoFocus
                 value={text[q.id] ?? ''}

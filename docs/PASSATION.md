@@ -80,6 +80,7 @@ Session 2 (2026-11-23), tout testé (tsc, export iOS, tests SQL, tests de bout e
 - Le fondateur teste quelques matins (notification du look comprise) ; Claude attend son signal pour Apple/Google.
 
 ## Petits restes facultatifs côté fondateur
+0. Redéposer site/cgu.html sur OVH (même manipulation) : inscription sans e-mail, bêta gratuite.
 1. Redéposer site/confidentialite.html sur OVH (FileZilla, dossier www) : phrase sur les comptes inactifs précisée.
 2. Secret RESEND_API_KEY (clé Resend « Sending access ») dans Supabase > Edge Functions > Secrets, pour les e-mails
    d'avertissement avant suppression des comptes inactifs (premiers cas pas avant 2028 ; sans la clé, aucun compte
@@ -91,5 +92,8 @@ Session 2 (2026-11-23), tout testé (tsc, export iOS, tests SQL, tests de bout e
    repasser en appVersion), détourage sur le téléphone (iOS Vision / ML Kit), TestFlight et test fermé Google
    (12 testeurs × 14 jours), fiches stores (docs/BETA.md, docs/store/).
 3. Bêta : indicateurs (supabase/sql/indicateurs.sql), raccourcir l'inscription selon les abandons.
+   **À l'ouverture du paiement** : `FREE_BETA` à false dans `src/lib/access.ts` ET `supabase/functions/_shared/generate.ts`
+   (redéployer generate-outfits et morning-looks), et décider d'un délai pour les testeurs : leur essai de 7 jours sera
+   déjà écoulé, ils seraient bloqués le jour même. Prévenir avant, comme promis dans l'appli et les CGU.
 4. Lancement payant : micro-entreprise (adresse perso du fondateur dans les CGU, SIRET), RevenueCat + produits,
    médiateur, puis acquisition.

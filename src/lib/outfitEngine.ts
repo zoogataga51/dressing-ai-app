@@ -96,9 +96,13 @@ const SHORT_BOTTOM = /short|bermuda|mini/i;
 const baseFormality = (base: Garment[]) => (base.find((p) => p.category === 'bottom' || p.category === 'dress') ?? base[0]).formality;
 const fits = (g: Garment, level: number) => Math.abs(g.formality - level) <= 1;
 
-/** Compose jusqu'à `count` looks différents à partir de la garde-robe. */
-export function generateOutfits(wardrobe: Garment[], weather: Weather, mood: Mood, count = 3, prefs: EnginePrefs = {}): Outfit[] {
-  const ctx = { mood, tempC: weather.tempC };
+/** Sans météo, on s'habille pour la saison (moyennes de France métropolitaine, jamais affichées). */
+const SEASON_TEMP = [5, 6, 10, 13, 17, 21, 23, 23, 19, 14, 9, 6];
+
+/** Compose jusqu'à `count` looks différents à partir de la garde-robe. `weather` null : météo inconnue. */
+export function generateOutfits(wardrobe: Garment[], weather: Weather | null, mood: Mood, count = 3, prefs: EnginePrefs = {}): Outfit[] {
+  const tempC = weather?.tempC ?? SEASON_TEMP[new Date().getMonth()];
+  const ctx = { mood, tempC };
   const allowed = wardrobe.filter((g) => !(prefs.coverLegs && (g.category === 'bottom' || g.category === 'dress') && SHORT_BOTTOM.test(`${g.subtype} ${g.label}`)));
   const by = (cat: Garment['category']) =>
     allowed.filter((g) => g.category === cat).map((g) => ({ g, s: scoreGarment(g, ctx) })).sort((a, b) => b.s - a.s).map((x) => x.g);
@@ -107,7 +111,7 @@ export function generateOutfits(wardrobe: Garment[], weather: Weather, mood: Moo
   const shoes = by('shoes'); const outers = by('outer');
   const veils = by('accessory').filter(isVeil);
   const accs = by('accessory').filter((a) => !isVeil(a));
-  const needsOuter = weather.tempC <= 15 || weather.condition === 'rain';
+  const needsOuter = tempC <= 15 || weather?.condition === 'rain';
 
   const candidates: Garment[][] = [];
   for (const top of tops.slice(0, 4)) for (const bottom of bottoms.slice(0, 4)) {
@@ -147,7 +151,7 @@ export function generateOutfits(wardrobe: Garment[], weather: Weather, mood: Moo
     results.push({
       id: `gen-${Date.now()}-${i}`,
       name: NAMES[mood][i % NAMES[mood].length],
-      vibe: needsOuter ? `Pensé pour ${weather.tempC}° à ${weather.city}` : 'Léger et facile pour aujourd’hui',
+      vibe: !weather ? 'Une tenue de saison, sans la météo du jour' : needsOuter ? `Pensé pour ${weather.tempC}° à ${weather.city}` : 'Léger et facile pour aujourd’hui',
       garmentIds: pieces.map((p) => p.id),
       tip: TIPS[(new Date().getDate() + i) % TIPS.length],
       source: 'rules',

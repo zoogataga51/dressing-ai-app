@@ -1,8 +1,9 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Alert, Linking, ScrollView, Share, TextInput, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Alert, Linking, ScrollView, Share, View } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, withSpring, withTiming } from 'react-native-reanimated';
 import { AppText } from '@/components/AppText';
+import { CityField, useCityChoice } from '@/components/CityField';
 import { PressableScale } from '@/components/PressableScale';
 import { Sheet } from '@/components/Sheet';
 import { Button, Card, Chip, Row, Screen } from '@/components/ui';
@@ -63,11 +64,25 @@ export default function ProfileScreen() {
     await leave();
   };
   const [sheet, setSheet] = useState<'city' | 'time' | null>(null);
-  const [cityDraft, setCityDraft] = useState(profile.city);
+  const city = useCityChoice({ city: profile.city, latitude: profile.latitude, longitude: profile.longitude });
+  const openCity = () => { city.reset({ city: profile.city, latitude: profile.latitude, longitude: profile.longitude }); setSheet('city'); };
+  const saveCity = () => {
+    if (!city.choice) return;
+    updateProfile({ latitude: undefined, longitude: undefined, ...city.choice });
+    setSheet(null);
+  };
+  // Venu de l'écran du jour (« Corriger ma ville ») : on ouvre directement le réglage.
+  const { ville } = useLocalSearchParams<{ ville?: string }>();
+  useEffect(() => {
+    if (!ville) return;
+    openCity();
+    router.setParams({ ville: undefined });
+  }, [ville]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const styles = (profile.answers['styles'] ?? []).map((id) => STYLE_OPTIONS_BY_ID[id]?.label).filter(Boolean) as string[];
   const access = getAccess(profile);
   const badge = auth.demo || !auth.userId ? 'Mode démo'
+    : access.state === 'beta' ? 'Bêta gratuite'
     : access.state === 'premium' ? 'Premium'
     : access.state === 'expired' ? 'Essai terminé'
     : `Essai gratuit · ${access.daysLeft} ${access.daysLeft > 1 ? 'jours restants' : 'jour restant'}`;
@@ -95,9 +110,9 @@ export default function ProfileScreen() {
         <Animated.View entering={FadeInDown.delay(60).duration(motion.slow)}>
           <PressableScale pressedScale={0.98} onPress={() => router.push('/onboarding/questionnaire')}
             style={{ backgroundColor: colors.inverse, borderRadius: 22, padding: 16, gap: 10 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'space-between' }}>
               <AppText variant="eyebrow" color={colors.onInverse} style={{ opacity: 0.75 }}>Mon profil de style</AppText>
-              <AppText variant="smallStrong" color={colors.highlight}>Refaire le questionnaire</AppText>
+              <AppText variant="smallStrong" color={colors.onInverseAccent}>Refaire le questionnaire</AppText>
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {(styles.length ? styles : ['À compléter']).map((s, i) => (
@@ -110,14 +125,20 @@ export default function ProfileScreen() {
         </Animated.View>
 
         <Section title="Chaque matin" delay={120}>
-          <Row label="Ville pour la météo" value={profile.city} onPress={() => { setCityDraft(profile.city); setSheet('city'); }} />
+          <Row label="Ville pour la météo" value={profile.city} onPress={openCity} />
           <Row label="Notification du look" value={profile.notificationTime.replace(':', ' h ')} onPress={() => setSheet('time')} />
           <Row label="Mode sombre" last right={<Toggle on={isDark} />} onPress={() => setMode(isDark ? 'light' : 'dark')} />
         </Section>
 
         <Section title="Abonnement" delay={180}>
-          <Row label={access.state === 'premium' ? 'Mon abonnement' : 'Passer à Premium'} value={access.state === 'premium' ? 'Premium' : 'Voir les offres'} onPress={() => router.push('/abonnement')} />
-          <Row label="J’ai un code promo" last onPress={() => router.push('/abonnement')} />
+          {access.state === 'beta' ? (
+            <Row label="Bêta gratuite" value="Accès complet" last onPress={() => router.push('/abonnement')} />
+          ) : (
+            <>
+              <Row label={access.state === 'premium' ? 'Mon abonnement' : 'Passer à Premium'} value={access.state === 'premium' ? 'Premium' : 'Voir les offres'} onPress={() => router.push('/abonnement')} />
+              <Row label="J’ai un code promo" last onPress={() => router.push('/abonnement')} />
+            </>
+          )}
         </Section>
 
         <Section title="Compte et données" delay={240}>
@@ -169,10 +190,8 @@ export default function ProfileScreen() {
       </ScrollView>
 
       <Sheet visible={sheet === 'city'} title="Ta ville" onClose={() => setSheet(null)}>
-        <TextInput autoFocus value={cityDraft} onChangeText={setCityDraft} placeholder="Ex. : Lyon" placeholderTextColor={colors.textSubtle}
-          style={{ height: 56, borderRadius: 18, borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.surface, paddingHorizontal: 16,
-            fontFamily: fonts.displayBold, fontSize: 18, color: colors.text }} />
-        <Button label="Enregistrer" disabled={!cityDraft.trim()} onPress={() => { updateProfile({ city: cityDraft.trim() }); setSheet(null); }} />
+        <CityField state={city} onSubmit={saveCity} />
+        <Button label="Enregistrer" disabled={!city.choice} onPress={saveCity} />
       </Sheet>
 
       <Sheet visible={sheet === 'time'} title="Heure de ton look" onClose={() => setSheet(null)}>

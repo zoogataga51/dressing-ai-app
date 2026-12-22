@@ -21,7 +21,7 @@ const SIGNED_URL_SECONDS = 60 * 60 * 24 * 30; // liens de photos valables 30 jou
 type ProfileRow = {
   first_name: string | null; city: string | null; notification_time: string | null; answers: Record<string, string[]> | null;
   styles: string[] | null; onboarded_at: string | null; trial_started_at: string | null; premium_until?: string | null;
-  timezone?: string;
+  timezone?: string; latitude?: number | null; longitude?: number | null;
 };
 
 type GarmentRow = {
@@ -59,6 +59,8 @@ function rowToProfile(r: ProfileRow, duels: DuelChoice[]): Partial<Profile> {
   return {
     firstName: r.first_name ?? '',
     city: r.city ?? 'Paris',
+    latitude: r.latitude ?? undefined,
+    longitude: r.longitude ?? undefined,
     notificationTime: (r.notification_time ?? '07:30').slice(0, 5),
     answers,
     duels,
@@ -92,7 +94,7 @@ function rowToHistory(r: OutfitRow): HistoryEntry {
   return {
     date: r.for_date,
     mood: r.mood as Mood,
-    tempC: r.weather?.tempC ?? 0,
+    tempC: r.weather?.tempC,
     outfit: { id: r.id, name: r.name, vibe: r.vibe ?? '', tip: r.tip ?? undefined, garmentIds: r.garment_ids, source: r.source },
   };
 }
@@ -105,7 +107,7 @@ export type RemoteSnapshot = { profile: Partial<Profile>; wardrobe: Garment[]; h
 export async function pullAll(userId: string): Promise<RemoteSnapshot> {
   if (!supabase) throw new Error('Supabase indisponible');
   const [p, g, d, o] = await Promise.all([
-    supabase.from('profiles').select('first_name, city, notification_time, answers, styles, onboarded_at, trial_started_at, premium_until').eq('id', userId).maybeSingle(),
+    supabase.from('profiles').select('first_name, city, notification_time, answers, styles, onboarded_at, trial_started_at, premium_until, latitude, longitude').eq('id', userId).maybeSingle(),
     supabase.from('garments').select('*').eq('archived', false).order('created_at', { ascending: false }),
     supabase.from('duel_choices').select('duel_id, picked'),
     supabase.from('outfits').select('*').eq('status', 'worn').order('for_date', { ascending: false }).limit(400),
@@ -202,6 +204,10 @@ async function run(userId: string, op: Op): Promise<void> {
   switch (op.t) {
     case 'profile':
       check(await sb.from('profiles').update({ ...profileToRow(op.profile), updated_at: new Date().toISOString() }).eq('id', userId));
+      // Coordonnées envoyées après la ville : la base les efface quand la ville change (migration 0004).
+      if (op.profile.latitude != null && op.profile.longitude != null) {
+        check(await sb.from('profiles').update({ latitude: op.profile.latitude, longitude: op.profile.longitude }).eq('id', userId));
+      }
       return;
     case 'garment': {
       const g = { ...op.garment };
@@ -232,7 +238,7 @@ async function run(userId: string, op: Op): Promise<void> {
       }
       const row: OutfitRow = {
         id: op.rowId, user_id: userId, for_date: e.date, position: 1, name: e.outfit.name, vibe: e.outfit.vibe || null,
-        tip: e.outfit.tip ?? null, mood: e.mood, weather: { tempC: e.tempC }, garment_ids: e.outfit.garmentIds, source: 'rules', status: 'worn',
+        tip: e.outfit.tip ?? null, mood: e.mood, weather: e.tempC != null ? { tempC: e.tempC } : null, garment_ids: e.outfit.garmentIds, source: 'rules', status: 'worn',
       };
       check(await sb.from('outfits').insert(row));
     }

@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, TextInput, View, type TextInputInstance } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, TextInput, View, type ScrollViewInstance, type TextInputInstance } from 'react-native';
 import Animated, { FadeInDown, FadeInRight, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { AppText } from '@/components/AppText';
 import { PressableScale } from '@/components/PressableScale';
@@ -67,6 +67,14 @@ export default function ConnexionScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [wait, setWait] = useState(0);
+  const scroll = useRef<ScrollViewInstance>(null);
+
+  // Une erreur doit toujours être visible, même sur un petit écran avec le clavier ouvert.
+  useEffect(() => {
+    if (!error) return;
+    const t = setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 80);
+    return () => clearTimeout(t);
+  }, [error]);
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -109,6 +117,11 @@ export default function ConnexionScreen() {
   };
 
   const connected = !!auth.userId;
+  const errorLine = error ? (
+    <Animated.View entering={FadeInDown.duration(motion.fast)}>
+      <AppText variant="smallStrong" color={colors.danger}>{error}</AppText>
+    </Animated.View>
+  ) : null;
 
   return (
     <Screen edges={['top', 'bottom']}>
@@ -117,7 +130,7 @@ export default function ConnexionScreen() {
           <IconButton icon="chevronLeft" label="Retour" onPress={() => (step === 'code' ? (setStep('email'), setError(null)) : router.back())} />
         </View>
 
-        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24, gap: 22 }}>
+        <ScrollView ref={scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24, gap: 22 }}>
           {step === 'email' ? (
             <Animated.View key="email" entering={FadeInDown.duration(motion.base)} style={{ gap: 18 }}>
               <View style={{ gap: 10 }}>
@@ -157,6 +170,7 @@ export default function ConnexionScreen() {
                   Tu peux aussi toucher le lien de l’e-mail depuis ce téléphone.
                 </AppText>
               </View>
+              {errorLine}
               <CodeBoxes value={code} error={!!error} onChange={(v) => { setCode(v); setError(null); if (v.length === CODE_LENGTH) verify(v); }} />
               <PressableScale disabled={wait > 0 || busy} onPress={send} style={{ alignSelf: 'flex-start', paddingVertical: 6 }}>
                 <AppText variant="bodyStrong" color={wait > 0 ? colors.textSubtle : colors.primary}>
@@ -166,11 +180,7 @@ export default function ConnexionScreen() {
             </Animated.View>
           )}
 
-          {error ? (
-            <Animated.View entering={FadeInDown.duration(motion.fast)}>
-              <AppText variant="smallStrong" color={colors.danger}>{error}</AppText>
-            </Animated.View>
-          ) : null}
+          {step === 'email' ? errorLine : null}
         </ScrollView>
 
         <View style={{ paddingHorizontal: 20, paddingBottom: 8 }}>

@@ -57,7 +57,10 @@ export default function AddGarmentScreen() {
     const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7, allowsEditing: true, aspect: [1, 1] };
     const res = fromCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
     if (res.canceled || !res.assets[0]) return;
-    const uri = res.assets[0].uri;
+    await analyze(res.assets[0].uri);
+  };
+
+  const analyze = async (uri: string) => {
     setPhoto(uri);
     setGuess(null);
     setScanning(true);
@@ -69,10 +72,11 @@ export default function AddGarmentScreen() {
   };
 
   const save = () => {
-    if (!guess || !photo) return;
-    const { confidence: _c, isGarment: _g, cutoutUrl, label: aiLabel, ...fields } = guess;
-    const label = aiLabel ?? `${guess.subtype} ${guess.colorName.toLowerCase()}`;
-    addGarment({ id: garmentId, ...fields, label, imageUrl: cutoutUrl ?? photo, wearCount: 0 });
+    if (!guess || !photo || !guess.category || !guess.colorName || !guess.colorHex || !guess.seasons.length) return;
+    const { confidence: _c, isGarment: _g, cutoutUrl, label: aiLabel, category, colorName, colorHex, ...fields } = guess;
+    const subtype = guess.subtype ?? CATEGORIES.find((c) => c.id === category)?.label ?? 'Pièce';
+    const label = aiLabel ?? `${subtype} ${colorName.toLowerCase()}`;
+    addGarment({ id: garmentId, ...fields, category, colorName, colorHex, subtype, fit: guess.fit ?? 'regular', label, imageUrl: cutoutUrl ?? photo, wearCount: 0 });
     setGarmentId(newId()); // la pièce suivante aura sa propre photo
     setAdded((n) => n + 1);
     track('garment_added', { category: guess.category, onboarding: inOnboarding });
@@ -83,6 +87,9 @@ export default function AddGarmentScreen() {
   // Si on corrige le type ou la couleur, le nom proposé par l'IA ne colle plus : on le recompose.
   const set = (patch: Partial<GarmentGuess>) => setGuess((g) => (g ? { ...g, ...patch, ...('category' in patch || 'colorName' in patch ? { label: undefined } : {}) } : g));
   const inOnboarding = onboarding === '1';
+  // L'IA n'a pas répondu (ou mode démo) : rien n'est coché d'avance, la personne décrit elle-même.
+  const manual = !!guess && guess.isGarment && !(guess.confidence > 0);
+  const complete = !!guess?.category && !!guess.colorName && guess.seasons.length > 0;
   const remaining = Math.max(0, TARGET - added);
   // Premier look possible dès qu'il y a un haut + un bas (ou une robe) + des chaussures.
   const missing = missingForFirstLook(wardrobe);
@@ -130,7 +137,7 @@ export default function AddGarmentScreen() {
           </View>
         ) : null}
 
-        <View style={{ height: 280, borderRadius: 28, backgroundColor: guess ? guess.colorHex + '55' : colors.surface, borderWidth: photo ? 0 : 2,
+        <View style={{ minHeight: 280, borderRadius: 28, backgroundColor: guess?.colorHex ? guess.colorHex + '55' : colors.surface, borderWidth: photo ? 0 : 2,
           borderStyle: 'dashed', borderColor: colors.chipBorder, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           {photo ? (
             <>
@@ -146,9 +153,9 @@ export default function AddGarmentScreen() {
             <View style={{ alignItems: 'center', gap: 14, padding: 20 }}>
               <Icon name="camera" size={40} color={colors.textMuted} strokeWidth={1.4} />
               <AppText muted style={{ textAlign: 'center' }}>Pose le vêtement à plat ou sur un cintre, bien éclairé, sur un fond uni.</AppText>
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                <Button label="Prendre une photo" icon="camera" onPress={() => pickPhoto(true)} style={{ height: 48, paddingHorizontal: 16 }} />
-                <Button label="Galerie" kind="inverse" onPress={() => pickPhoto(false)} style={{ height: 48, paddingHorizontal: 16 }} />
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
+                <Button label="Prendre une photo" icon="camera" onPress={() => pickPhoto(true)} style={{ height: 48, paddingHorizontal: 12 }} />
+                <Button label="Galerie" kind="inverse" onPress={() => pickPhoto(false)} style={{ height: 48, paddingHorizontal: 12 }} />
               </View>
             </View>
           )}
@@ -170,7 +177,15 @@ export default function AddGarmentScreen() {
         ) : guess ? (
           <Animated.View entering={FadeInDown.duration(motion.slow)} style={{ gap: 16 }}>
             {guess.label ? <AppText variant="heading">{guess.label}</AppText> : null}
-            <AppText variant="eyebrow">{guess.confidence > 0 ? 'Touche pour corriger' : userId ? 'L’IA n’a pas pu analyser la photo : décris la pièce' : 'Mode démo : l’IA ne regarde pas la photo, décris la pièce'}</AppText>
+            {manual ? (
+              <View style={{ gap: 10, padding: 18, borderRadius: 22, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.chipBorder }}>
+                <AppText variant="heading">{userId ? 'L’analyse n’a pas marché' : 'À toi de décrire'}</AppText>
+                <AppText muted>{userId
+                  ? 'Vérifie ta connexion et réessaie, ou décris la pièce toi-même juste en dessous.'
+                  : 'En mode démo, l’IA ne regarde pas tes photos. Décris la pièce juste en dessous.'}</AppText>
+                {userId ? <Button label="Réessayer" icon="sparkle" onPress={() => photo && analyze(photo)} style={{ height: 48 }} /> : null}
+              </View>
+            ) : <AppText variant="eyebrow">Touche pour corriger</AppText>}
             <ChipRow label="Type">
               {CATEGORIES.map((c) => <Chip key={c.id} label={c.label} selected={guess.category === c.id} onPress={() => set({ category: c.id })} />)}
             </ChipRow>
@@ -183,7 +198,7 @@ export default function AddGarmentScreen() {
               {FITS.map((f) => <Chip key={f.id} label={f.label} selected={guess.fit === f.id} onPress={() => set({ fit: f.id })} />)}
             </ChipRow>
             <ChipRow label="Motif">
-              {PATTERNS.map((p) => <Chip key={p} label={p} selected={(guess.pattern ?? 'Uni') === p} onPress={() => set({ pattern: p })} />)}
+              {PATTERNS.map((p) => <Chip key={p} label={p} selected={(guess.pattern ?? (manual ? null : 'Uni')) === p} onPress={() => set({ pattern: p })} />)}
             </ChipRow>
             <ChipRow label="Saisons">
               {SEASONS.map((s) => (
@@ -191,7 +206,8 @@ export default function AddGarmentScreen() {
                   onPress={() => set({ seasons: guess.seasons.includes(s.id) ? guess.seasons.filter((x) => x !== s.id) : [...guess.seasons, s.id] })} />
               ))}
             </ChipRow>
-            <Button label={inOnboarding ? 'Valider et ajouter la suivante' : 'Ajouter à ma garde-robe'} onPress={save} />
+            {!complete ? <AppText variant="small" muted style={{ textAlign: 'center' }}>Choisis au moins le type, la couleur et une saison.</AppText> : null}
+            <Button label={inOnboarding ? 'Valider et ajouter la suivante' : 'Ajouter à ma garde-robe'} disabled={!complete} onPress={save} />
           </Animated.View>
         ) : null}
 

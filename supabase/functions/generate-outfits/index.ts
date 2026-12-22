@@ -29,9 +29,10 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
   const mood: Mood = MOODS.includes(body.mood) ? body.mood : 'free';
   const w = body.weather ?? {};
-  const weather: Weather = {
+  // Pas de température envoyée : météo inconnue (jamais de valeur inventée).
+  const weather: Weather | null = !Number.isFinite(w.tempC) ? null : {
     city: typeof w.city === 'string' ? w.city.slice(0, 60) : undefined,
-    tempC: Number.isFinite(w.tempC) ? Math.round(w.tempC) : 12,
+    tempC: Math.round(w.tempC),
     minC: Number.isFinite(w.minC) ? Math.round(w.minC) : undefined,
     maxC: Number.isFinite(w.maxC) ? Math.round(w.maxC) : undefined,
     condition: ['sun', 'cloud', 'rain'].includes(w.condition) ? w.condition : 'cloud',

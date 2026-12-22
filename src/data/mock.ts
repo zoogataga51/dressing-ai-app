@@ -2,7 +2,7 @@
  * Données de démonstration, utilisées tant que Supabase n'est pas branché.
  * Elles permettent de tester toute l'interface sur le téléphone dès maintenant.
  */
-import type { Garment, HistoryEntry, Outfit, Weather } from '@/types';
+import type { Garment, HistoryEntry, Outfit } from '@/types';
 
 const g = (
   id: string, category: Garment['category'], subtype: string, label: string, colorName: string, colorHex: string,
@@ -40,7 +40,6 @@ export const MOCK_OUTFITS: Outfit[] = [
     tip: 'Ton sur ton clair : remonte les manches du trench pour casser la longueur.' },
 ];
 
-export const MOCK_WEATHER: Weather = { city: 'Paris', tempC: 8, condition: 'cloud' };
 
 export const MOCK_HISTORY: HistoryEntry[] = [
   { date: '2026-11-21', outfit: MOCK_OUTFITS[0], tempC: 9, mood: 'cozy' },

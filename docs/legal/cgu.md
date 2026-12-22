@@ -1,6 +1,6 @@
 # Conditions d’utilisation
 
-_Mise à jour : 23 novembre 2026_
+_Mise à jour : 22 décembre 2026_
 
 ## Éditeur
 
@@ -16,9 +16,10 @@ Dressing AI propose chaque jour des tenues composées avec les vêtements que tu
 
 ## Ton compte
 
-Tu crées ton compte avec ton adresse e-mail. Tu es responsable de l’accès à cette adresse. Un compte est personnel. Tu peux le supprimer à tout moment depuis le Profil.
+Tu peux commencer sans donner d’adresse e-mail : ton compte est alors lié à ton téléphone, et tu risques de le perdre si tu te déconnectes, supprimes l’appli ou changes de téléphone. En ajoutant ton adresse e-mail depuis le Profil, tu peux le retrouver ; tu es alors responsable de l’accès à cette adresse. Un compte est personnel. Tu peux le supprimer à tout moment depuis le Profil.
 
 ## Essai gratuit et abonnement
+- Pendant la bêta, tout est gratuit, sans limite de durée et sans moyen de paiement. Les points suivants s’appliqueront à la sortie de l’appli ; tu en seras prévenu·e avant.
 - À l’inscription, tu profites de 7 jours d’essai gratuit, sans moyen de paiement.
 - Ensuite, les looks du jour nécessitent l’abonnement Premium : 6,99 € par mois ou 39,99 € par an (prix TTC en France, susceptibles d’évoluer : tu en serais prévenu·e).
 - Le paiement est réalisé par l’App Store (Apple) ou Google Play, selon leurs conditions. L’abonnement se renouvelle automatiquement, sauf résiliation au moins 24 heures avant la fin de la période en cours, dans les réglages de ton compte Apple ou Google.

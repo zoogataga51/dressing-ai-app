@@ -5,7 +5,7 @@
  *    type, couleur, coupe, matière, motif et saisons. L'utilisateur valide ou corrige.
  *  - fetchAiOutfits : « generate-outfits » compose les 3 looks du jour (Gemini), vérifiés côté serveur.
  *
- * En mode démo, sans réseau ou si l'IA échoue : proposition par défaut à corriger (photos) et
+ * En mode démo, sans réseau ou si l'IA échoue : fiche vide à remplir (photos) et
  * moteur par règles du téléphone (looks). L'appli ne reste jamais bloquée.
  */
 import { localDate } from '@/lib/date';
@@ -13,10 +13,11 @@ import { supabase } from '@/lib/supabase';
 import { uploadPhoto } from '@/lib/sync';
 import type { Category, Fit, Garment, Mood, Outfit, Season, Weather } from '@/types';
 
-export type GarmentGuess = Pick<Garment, 'category' | 'subtype' | 'colorName' | 'colorHex' | 'fit' | 'material' | 'seasons' | 'warmth' | 'formality'> & {
+/** Type, couleur et coupe sont absents tant que ni l'IA ni la personne ne les a donnés : on ne devine jamais. */
+export type GarmentGuess = Pick<Garment, 'material' | 'seasons' | 'warmth' | 'formality'> & Partial<Pick<Garment, 'category' | 'subtype' | 'colorName' | 'colorHex' | 'fit'>> & {
   label?: string;
   pattern?: string;
-  /** 0 → 1 ; 0 = proposition par défaut (IA indisponible). */
+  /** 0 → 1 ; 0 = fiche vide à remplir (IA indisponible ou mode démo). */
   confidence: number;
   /** false si l'IA ne voit pas de vêtement sur la photo. */
   isGarment: boolean;
@@ -25,10 +26,7 @@ export type GarmentGuess = Pick<Garment, 'category' | 'subtype' | 'colorName' | 
   cutoutUrl?: string;
 };
 
-const DEFAULT_GUESS: GarmentGuess = {
-  category: 'top' as Category, subtype: 'Pull', colorName: 'Beige', colorHex: '#E3D5BE', fit: 'loose' as Fit, material: 'Maille',
-  seasons: ['autumn', 'winter'] as Season[], warmth: 3, formality: 2, confidence: 0, isGarment: true,
-};
+const EMPTY_GUESS: GarmentGuess = { material: '', seasons: [], warmth: 2, formality: 2, confidence: 0, isGarment: true };
 
 type Analysis = {
   is_garment: boolean; category: Category; subtype: string; label: string; color_name: string; color_hex: string; fit: Fit;
@@ -36,13 +34,13 @@ type Analysis = {
 };
 
 /**
- * Envoie la photo puis demande l'analyse. `userId` absent (démo) → proposition par défaut.
+ * Envoie la photo puis demande l'analyse. `userId` absent (démo) → fiche vide à remplir.
  * La photo envoyée reste rattachée au vêtement (photoPath), même si l'analyse échoue.
  */
 export async function analyzeGarment(photoUri: string, opts: { userId: string | null; garmentId: string }): Promise<GarmentGuess> {
   if (!supabase || !opts.userId) {
     await new Promise((r) => setTimeout(r, 1100)); // laisse le temps à l'animation de « scan »
-    return DEFAULT_GUESS;
+    return EMPTY_GUESS;
   }
   let photoPath: string | undefined;
   try {
@@ -56,7 +54,7 @@ export async function analyzeGarment(photoUri: string, opts: { userId: string | 
       confidence: a.confidence, isGarment: a.is_garment, photoPath,
     };
   } catch {
-    return { ...DEFAULT_GUESS, photoPath };
+    return { ...EMPTY_GUESS, photoPath };
   }
 }
 
@@ -69,8 +67,8 @@ type OutfitRow = { id: string; name: string; vibe: string | null; tip: string | 
 const inflight = new Map<string, Promise<Outfit[] | null>>();
 
 /** Une seule demande à la fois pour un même jour et une même humeur (l'écran peut se redessiner pendant l'attente). */
-export function fetchAiOutfits(mood: Mood, weather: Weather, wardrobe: Garment[]): Promise<Outfit[] | null> {
-  const key = `${localDate()}:${mood}`;
+export function fetchAiOutfits(mood: Mood, weather: Weather | null, wardrobe: Garment[]): Promise<Outfit[] | null> {
+  const key = `${localDate()}:${mood}:${weather ? 'meteo' : 'sans'}`;
   const pending = inflight.get(key);
   if (pending) return pending;
   const p = fetchAiOutfitsOnce(mood, weather, wardrobe).finally(() => inflight.delete(key));
@@ -78,7 +76,7 @@ export function fetchAiOutfits(mood: Mood, weather: Weather, wardrobe: Garment[]
   return p;
 }
 
-async function fetchAiOutfitsOnce(mood: Mood, weather: Weather, wardrobe: Garment[]): Promise<Outfit[] | null> {
+async function fetchAiOutfitsOnce(mood: Mood, weather: Weather | null, wardrobe: Garment[]): Promise<Outfit[] | null> {
   if (!supabase) return null;
   try {
     const { data, error } = await supabase.functions.invoke<{ outfits: OutfitRow[]; fallback?: boolean }>('generate-outfits', {

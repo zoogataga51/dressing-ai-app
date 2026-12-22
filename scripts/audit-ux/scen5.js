@@ -1,0 +1,27 @@
+const {O,wait,D,PH}=require('./lib'); const {F,H,LONG,rows,LF,LH,LLONG,hist,prof,id,day}=D;
+const go=async(pg,p='/',ms=1500)=>{await pg.goto(O+p,{waitUntil:'load'});await pg.evaluate(()=>document.fonts.ready);await wait(ms);};
+const tap=async(pg,t,ms=700,exact=false)=>{await pg.getByText(t,{exact}).last().click();await wait(ms);};
+const lab=async(pg,l,ms=700)=>{await pg.getByLabel(l,{exact:true}).last().click();await wait(ms);};
+const bas=async(pg)=>{await pg.evaluate(()=>{let b=null,m=0;document.querySelectorAll('div').forEach(e=>{const o=getComputedStyle(e).overflowY;const r=e.getBoundingClientRect();if((o==='auto'||o==='scroll')&&e.scrollHeight>e.clientHeight+2&&r.width>200&&r.right>0&&r.left<innerWidth&&e.scrollHeight-e.clientHeight>=m){m=e.scrollHeight-e.clientHeight;b=e;}});if(b)b.scrollTop=1e6;});await wait(350);};
+const longF=rows(F).map((r,i)=>i<20&&[3,7,13,15,8,13].includes(i)?{...r,label:LONG[i%4]}:r);
+const lookLong=rows(F).map((r)=>r.id===id(3)?{...r,label:LONG[0]}:r.id===id(9)?{...r,label:LONG[1]}:r.id===id(14)?{...r,label:LONG[2]}:r);
+const A={prof:prof(),rows:rows(F),looks:LF,hist:hist(LF)};
+const M={prof:prof({first_name:'Yanis',city:'Lille',answers:{wardrobe:['men'],styles:['street','classic']},styles:['street','classic']}),rows:rows(H),looks:LH,hist:hist(LH),city:'Lille'};
+const AN=(o={})=>({is_garment:true,category:'dress',subtype:'Robe',label:'Robe portefeuille fleurie',color_name:'Rose',color_hex:'#D9A5A0',fit:'regular',material:'Viscose',pattern:'Fleuri',seasons:['spring','summer'],warmth:1,formality:2,confidence:.94,...o});
+const pick=async(pg,f='robefleurie',ms=1500)=>{const[c]=await Promise.all([pg.waitForEvent('filechooser'),pg.getByText('Galerie').last().click()]);await c.setFiles(`${PH}/${f}.jpg`);await wait(ms);};
+const L=[]; const s=(id,o,f)=>L.push([id,o,f]);
+const anon={session:false,anon:true};
+// ——— Lot 1 (corrections de confiance)
+s('L1-jour-ville',{...A,nocity:1,looks:null,prof:prof({city:'Trifouilly'})},async(p,c)=>{await go(p,'/',2500);await c('a-ville-inconnue');await tap(p,'Corriger ma ville',1500);await c('b-corriger');await p.locator('input').last().fill('Lyon');await wait(900);await c('c-lyon-trouve');await tap(p,'Enregistrer',900);await c('d-profil-apres');await p.getByText('Aujourd’hui').last().click();await wait(2500);await c('e-jour-corrige');});
+s('L1-horsligne',A,async(p,c)=>{await go(p,'/',2500);p.__x.st.offline=true;await go(p,'/',3500);await c('a-derniere-meteo');await p.evaluate(()=>localStorage.removeItem('dressing-ai:last-weather'));await go(p,'/',3500);await c('b-sans-meteo');p.__x.st.offline=false;await tap(p,'Réessayer',2500);await c('c-reseau-revenu');});
+s('L1-meteo-porte',{...A,nocity:1,prof:prof({city:'Trifouilly'}),looks:null},async(p,c)=>{await go(p,'/',2300);await tap(p,'Je porte ce look',800);await go(p,'/historique',1500);await c();});
+s('L1-ville',A,async(p,c)=>{await go(p,'/profil',1500);await tap(p,'Ville pour la météo',900);const i=p.locator('input').last();await i.fill('Trifouilly');await wait(900);await c('a-introuvable');await i.fill('Saint-Denis');await wait(900);await c('b-deux-villes');await p.getByText('Seine-Saint-Denis, France').click();await wait(500);await c('c-choisie');p.__x.st.offline=true;await i.fill('Nantes');await wait(900);await c('d-hors-ligne');});
+s('L1-ville-clavier',{...A,kb:1},async(p,c)=>{await go(p,'/profil?ville=1',2200);await p.locator('input').last().fill('Saint-Denis');await wait(900);await c();});
+s('L1-question-ville',{...anon},async(p,c)=>{await go(p,'/onboarding/questionnaire',1500);await p.locator('input').last().fill('Camille');await tap(p,'Continuer',700);await tap(p,'Femme',1000,true);await wait(500);await c('a-paris');await p.locator('input').last().fill('Trifouilly');await wait(900);await c('b-introuvable');await p.locator('input').last().fill('Saint-Denis');await wait(900);await c('c-deux');});
+s('L1-beta',{...A,prof:prof({trial_started_at:'2026-11-01T00:00:00Z'})},async(p,c)=>{await go(p,'/',2500);await c('a-jour');await go(p,'/profil',1800);await c('b-profil');await tap(p,'Accès complet',1500);await c('c-abonnement');await tap(p,'Voir mes looks',2500);await c('d-retour');});
+s('L1-beta-grand',{...A,fs:1.35},async(p,c)=>{await go(p,'/abonnement',1800);await c('a');await bas(p);await c('b-bas');});
+s('L1-ajout',{...A},async(p,c)=>{await go(p,'/ajout');await pick(p,'g12');await c('a-panne');await bas(p);await c('b-panne-bas');for(const t of ['Veste','Noir','Hiver'])await tap(p,t,300,true);await c('c-rempli');await tap(p,'Ajouter à ma garde-robe',1200);await go(p,'/garde-robe',1500);await c('d-garde-robe');});
+s('L1-ajout-reessai',{...A},async(p,c)=>{await go(p,'/ajout');await pick(p,'robefleurie');await p.context().route('**/analyze-garment',r=>r.fulfill({status:200,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},contentType:'application/json',body:JSON.stringify({analysis:AN()})}));await tap(p,'Réessayer',1800);await c();});
+s('L1-ajout-grand',{...A,fs:1.35},async(p,c)=>{await go(p,'/ajout');await c('a');await pick(p,'g12');await c('b-panne');});
+s('L1-cgu',A,async(p,c)=>{await go(p,'/legal/cgu',1500);await bas(p);await c();});
+module.exports=L;

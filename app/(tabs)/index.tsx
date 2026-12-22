@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { AppState, ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn, FadeInDown, FadeOut, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withRepeat, withTiming, ZoomIn,
   type SharedValue,
@@ -10,7 +10,6 @@ import { GarmentTile } from '@/components/GarmentTile';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { Button, Chip, IconButton, Screen, Sticker } from '@/components/ui';
-import { MOCK_WEATHER } from '@/data/mock';
 import { outfitTint, readableMutedOn, readableOn } from '@/lib/color';
 import { getAccess } from '@/lib/access';
 import { fetchAiOutfits } from '@/lib/ai';
@@ -19,12 +18,12 @@ import { track } from '@/lib/analytics';
 import { supabase } from '@/lib/supabase';
 import { localDate } from '@/lib/date';
 import { generateOutfits, prefsFromAnswers } from '@/lib/outfitEngine';
-import { getTodayWeather } from '@/lib/weather';
+import { getTodayWeather, type WeatherResult } from '@/lib/weather';
 import { useStore } from '@/state/AppStore';
 import { useAuth } from '@/state/AuthStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, motion, space } from '@/theme/tokens';
-import { MOODS, type Garment, type Mood, type Outfit, type Weather } from '@/types';
+import { MOODS, type Garment, type Mood, type Outfit } from '@/types';
 
 const SIDE = 20;
 const GAP = 12;
@@ -93,6 +92,31 @@ function StylistLoading({ width }: { width: number }) {
   );
 }
 
+/** Météo manquante ou pas à jour : on le dit, et on propose la solution. */
+function WeatherNotice({ result, city, onFixCity, onRetry }: { result: WeatherResult; city: string; onFixCity: () => void; onRetry: () => void }) {
+  const { colors } = useTheme();
+  const badCity = result.problem === 'city';
+  const time = result.at ? new Date(result.at) : null;
+  const when = time ? `${localDate(time) === localDate() ? 'aujourd’hui' : 'hier'} à ${time.getHours()} h ${String(time.getMinutes()).padStart(2, '0')}` : '';
+  const title = badCity ? `On ne trouve pas « ${city} »` : result.weather ? 'Météo pas à jour' : 'Météo indisponible';
+  const text = badCity ? 'Tes looks suivent la saison, pas la météo.'
+    : result.weather ? `Dernière météo connue : ${when}. Vérifie ta connexion.`
+    : 'Vérifie ta connexion. En attendant, tes looks suivent la saison.';
+  return (
+    <Animated.View entering={FadeInDown.duration(motion.base)}>
+      <PressableScale accessibilityRole="button" pressedScale={0.98} onPress={badCity ? onFixCity : onRetry}
+        style={{ marginHorizontal: SIDE, minHeight: 56, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 4, paddingVertical: 10, paddingHorizontal: 14,
+          borderRadius: 18, borderWidth: 1, borderColor: colors.chipBorder, backgroundColor: colors.surface }}>
+        <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 180, gap: 2 }}>
+          <AppText variant="smallStrong">{title}</AppText>
+          <AppText variant="small" muted>{text}</AppText>
+        </View>
+        <AppText variant="smallStrong" color={colors.primary}>{badCity ? 'Corriger ma ville' : 'Réessayer'}</AppText>
+      </PressableScale>
+    </Animated.View>
+  );
+}
+
 const AI_TIMEOUT = 15_000;
 const withTimeout = <T,>(p: Promise<T>, ms: number, fallback: T) => Promise.race([p, new Promise<T>((r) => setTimeout(() => r(fallback), ms))]);
 
@@ -103,20 +127,30 @@ export default function TodayScreen() {
   const { userId, anonymous } = useAuth();
   const { width: screenW } = useWindowDimensions();
   const cardW = screenW - SIDE * 2;
-  const [weather, setWeather] = useState<Weather>({ ...MOCK_WEATHER, city: profile.city || MOCK_WEATHER.city });
-  const [weatherReady, setWeatherReady] = useState(false);
+  // Météo : null tant qu'on cherche. Jamais de température inventée (voir src/lib/weather.ts).
+  const city = profile.city || 'Paris';
+  const [wx, setWx] = useState<WeatherResult | null>(null);
+  const [wxTry, setWxTry] = useState(0);
+  const weather = wx?.weather ?? null;
+  const weatherReady = !!wx;
+  useEffect(() => { setWx(null); }, [city, profile.latitude, profile.longitude]);
   useEffect(() => {
     let alive = true;
-    getTodayWeather(profile.city || 'Paris').then((w) => { if (alive && w) setWeather(w); }).finally(() => { if (alive) setWeatherReady(true); });
+    getTodayWeather({ city, latitude: profile.latitude, longitude: profile.longitude }).then((r) => { if (alive) setWx(r); });
     return () => { alive = false; };
-  }, [profile.city]);
+  }, [city, profile.latitude, profile.longitude, wxTry]);
+  // Retour dans l'appli (réseau revenu, nouveau jour) : on redemande la météo.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') setWxTry((n) => n + 1); });
+    return () => sub.remove();
+  }, []);
 
   const [mood, setMood] = useState<Mood>('free');
   const [active, setActive] = useState(0);
   const today = localDate();
   const wornToday = history.find((h) => h.date === today);
 
-  const ruleOutfits = useMemo(() => generateOutfits(wardrobe, weather, mood, 3, prefsFromAnswers(profile.answers)), [mood, wardrobe.length, weather.tempC, weather.condition, profile.answers]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ruleOutfits = useMemo(() => generateOutfits(wardrobe, weather, mood, 3, prefsFromAnswers(profile.answers)), [mood, wardrobe.length, weather?.tempC, weather?.condition, profile.answers]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Avec un compte : looks composés par l'IA (gardés en mémoire par humeur). Sinon, ou en cas d'échec : moteur par règles.
   const aiKey = `${today}:${mood}`;
@@ -125,7 +159,7 @@ export default function TodayScreen() {
   // Fin de l'essai sans abonnement : la garde-robe reste, mais plus de looks (règle aussi vérifiée par le serveur).
   const locked = !!userId && getAccess(profile).state === 'expired';
   const useAi = !!userId && !locked && ruleOutfits.length > 0;
-  const aiPending = useAi && !(aiKey in aiLooks);
+  const aiPending = ruleOutfits.length > 0 && !locked && (!weatherReady || (useAi && !(aiKey in aiLooks)));
   useEffect(() => {
     if (!useAi || !weatherReady || aiKey in aiLooks) return;
     let alive = true;
@@ -133,8 +167,12 @@ export default function TodayScreen() {
       if (alive) setAiLooks((m) => ({ ...m, [aiKey]: list }));
     });
     return () => { alive = false; };
-  }, [useAi, weatherReady, aiKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const outfits = (useAi ? aiLooks[aiKey] ?? (aiPending ? [] : ruleOutfits) : ruleOutfits).filter((o) => !hidden.has(o.id));
+  }, [useAi, weatherReady, aiKey, aiPending]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Météo du jour enfin obtenue (réseau revenu, ville corrigée) : on retente les demandes qui avaient échoué.
+  useEffect(() => {
+    if (wx?.source === 'live') setAiLooks((m) => Object.fromEntries(Object.entries(m).filter(([, v]) => v)));
+  }, [wx?.source]);
+  const outfits = (aiPending ? [] : (useAi && aiLooks[aiKey]) || ruleOutfits).filter((o) => !hidden.has(o.id));
 
   // « Pas pour moi » : on retire le look et, s'il vient de l'IA, on s'en souvient pour les prochains jours.
   const dislike = (o: Outfit) => {
@@ -160,13 +198,18 @@ export default function TodayScreen() {
     <Screen>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 28, gap: space.md }}>
         {/* En-tête façon couverture de magazine */}
-        <View style={{ paddingHorizontal: SIDE, paddingTop: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <View style={{ gap: 2 }}>
+        <View style={{ paddingHorizontal: SIDE, paddingTop: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center' }}>
+          <View style={{ gap: 2, maxWidth: '100%' }}>
             <AppText variant="eyebrow">{frenchDate()}</AppText>
             <AppText variant="hero" style={{ fontSize: 28 }}>Bonjour{profile.firstName ? ` ${profile.firstName}` : ''}</AppText>
           </View>
-          <Sticker tone="highlight" icon={weather.condition} label={`${weather.city} · ${weather.tempC}°`} />
+          <Sticker tone="highlight" icon={weather?.condition ?? 'cloud'} style={{ maxWidth: '100%' }}
+            label={weather ? `${weather.city} · ${weather.tempC}°` : !wx ? city : wx.problem === 'city' ? 'Ville à vérifier' : 'Sans météo'} />
         </View>
+
+        {wx?.problem && !locked ? (
+          <WeatherNotice result={wx} city={city} onFixCity={() => router.navigate('/(tabs)/profil?ville=1')} onRetry={() => { setWx(null); setWxTry((n) => n + 1); }} />
+        ) : null}
 
         {locked ? (
           <Animated.View entering={FadeInDown.duration(motion.slow)} style={{ marginHorizontal: SIDE, padding: 22, borderRadius: 28, backgroundColor: colors.inverse, gap: 12 }}>
@@ -248,7 +291,7 @@ export default function TodayScreen() {
             </Animated.View>
           ) : (
             <View style={{ gap: 6 }}>
-            <Button label="Je porte ce look" disabled={!outfits[active]} onPress={() => { if (!outfits[active]) return; wearOutfit(outfits[active], mood, weather.tempC); track('outfit_worn', { position: active + 1, mood, source: outfits[active].source ?? 'rules' }); }} />
+            <Button label="Je porte ce look" disabled={!outfits[active]} onPress={() => { if (!outfits[active]) return; wearOutfit(outfits[active], mood, weather?.tempC); track('outfit_worn', { position: active + 1, mood, source: outfits[active].source ?? 'rules' }); }} />
             {outfits[active] ? (
               <PressableScale onPress={() => dislike(outfits[active])} style={{ alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 16 }}>
                 <AppText variant="smallStrong" muted>Pas pour moi</AppText>

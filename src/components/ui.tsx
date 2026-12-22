@@ -106,7 +106,7 @@ export function Sticker({ label, tone = 'accent', rotate = -3, icon, style }: {
   return (
     <View style={[styles.sticker, { backgroundColor: bg, transform: [{ rotate: `${rotate}deg` }] }, style]}>
       {icon ? <Icon name={icon} size={16} color={fg} /> : null}
-      <AppText variant="smallStrong" color={fg} style={{ fontFamily: fonts.bodyBold }}>{label}</AppText>
+      <AppText variant="smallStrong" color={fg} numberOfLines={1} style={{ fontFamily: fonts.bodyBold, flexShrink: 1 }}>{label}</AppText>
     </View>
   );
 }

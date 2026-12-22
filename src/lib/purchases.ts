@@ -37,7 +37,7 @@ export async function setupPurchases(userId: string | null): Promise<void> {
 
 /** Prix réels des stores (dans la devise de la personne), ou prix de référence. */
 export async function getPlans(): Promise<Plan[]> {
-  const fallback: Plan[] = [{ id: 'year', price: '39,99 €' }, { id: 'month', price: '6,99 €' }];
+  const fallback: Plan[] = [{ id: 'year', price: '39,99 €' }, { id: 'month', price: '6,99 €' }];
   if (!PURCHASES_ENABLED) return fallback;
   try {
     const current = (await Purchases.getOfferings()).current;

@@ -12,21 +12,25 @@ const FAST_MODELS = (Deno.env.get('GEMINI_OUTFIT_MODELS') ?? 'gemini-3.5-flash-l
 export const MORNING_MODELS = (Deno.env.get('GEMINI_MORNING_MODELS') ?? 'gemini-3.5-flash,gemini-3.5-flash-lite').split(',');
 const MAX_PER_DAY = 4;
 const DAY = 86_400_000;
-export const TRIAL_DAYS = 7; // même règle que src/lib/access.ts
+// Mêmes règles que src/lib/access.ts : tout est gratuit pendant la bêta (paiement pas encore ouvert), puis essai de 7 jours.
+export const FREE_BETA: boolean = true;
+export const TRIAL_DAYS = 7;
 
 export type GenerateResult = {
   outfits: { id: string; name: string; vibe: string | null; tip: string | null; garment_ids: string[]; mood?: string; status?: string }[];
   cached?: boolean; fallback?: boolean; locked?: boolean; reason?: string;
 };
 
-/** Essai de 7 jours (depuis l'inscription) ou abonnement Premium en cours. */
+/** Bêta gratuite, essai de 7 jours (depuis l'inscription) ou abonnement Premium en cours. */
 export function hasAccess(p: { trial_started_at: string | null; premium_until: string | null; created_at: string } | null): boolean {
   if (!p) return false;
+  if (FREE_BETA) return true;
   if (p.premium_until && Date.parse(p.premium_until) > Date.now()) return true;
   return Date.now() <= Date.parse(p.trial_started_at ?? p.created_at) + TRIAL_DAYS * DAY;
 }
 
-type GenerateOpts = { mood: Mood; weather: Weather; day: string; models?: string[]; timeoutMs?: number };
+/** `weather` null : météo inconnue. On renvoie les looks déjà prêts, sans en composer avec une météo inventée. */
+type GenerateOpts = { mood: Mood; weather: Weather | null; day: string; models?: string[]; timeoutMs?: number };
 const LOCK_STALE_MS = 60_000;
 
 /**
@@ -68,6 +72,7 @@ async function generateUnlocked(admin: SupabaseClient, userId: string, opts: Gen
   const { data: existing } = await admin.from('outfits').select('id, name, vibe, tip, garment_ids, mood, status')
     .eq('user_id', user.id).eq('for_date', day).eq('source', 'ai').eq('mood', mood).neq('status', 'disliked').order('position');
   if (existing?.length) return ({ outfits: existing, cached: true });
+  if (!weather) return ({ outfits: [], fallback: true, reason: 'météo' });
 
   if ((await callsToday(admin, user.id, 'generate-outfits')) >= MAX_PER_DAY) return ({ outfits: [], fallback: true, reason: 'limite' });
   const apiKey = Deno.env.get('GEMINI_API_KEY');

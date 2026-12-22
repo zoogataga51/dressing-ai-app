@@ -254,3 +254,9 @@ Accord permanent du fondateur : reporter le travail dans main après chaque lot 
 507 captures (3 tailles, tous écrans et états), données fictives, 0 appel Gemini. Rapport : docs/AUDIT-UX.md, images :
 docs/audit, outils pour refaire les captures : scripts/audit-ux. 2 bloquants : fin d'essai sans issue pendant la bêta,
 météo inventée (8°) si ville inconnue ou hors ligne. En attente de l'accord du fondateur avant toute correction.
+
+## 2026-12-22 — [cloud] Audit : lot 1 corrigé (seul lot autorisé par le fondateur)
+B1 bêta gratuite sans limite (FREE_BETA, appli + serveur) ; C1 météo jamais inventée + ville vérifiée avec la région
+(coordonnées enregistrées) ; C5, C6, C7 lisibilité ; C8 ajout quand l'IA est en panne ; C21 CGU. generate-outfits v8 et
+morning-looks v7 déployées, testées avec un compte temporaire supprimé (0 appel Gemini). Avant/après : docs/audit/lot1.
+Lots 2 à 5 : attendre l'accord du fondateur. À redéposer sur OVH : site/cgu.html.

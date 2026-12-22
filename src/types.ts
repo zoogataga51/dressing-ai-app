@@ -58,4 +58,5 @@ export const MOODS: { id: Mood; label: string }[] = [
 
 export type Weather = { city: string; tempC: number; minC?: number; maxC?: number; condition: 'sun' | 'cloud' | 'rain' };
 
-export type HistoryEntry = { date: string; outfit: Outfit; tempC: number; mood: Mood };
+/** `tempC` absent : météo inconnue ce jour-là. */
+export type HistoryEntry = { date: string; outfit: Outfit; tempC?: number; mood: Mood };
