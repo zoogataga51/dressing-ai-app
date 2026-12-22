@@ -249,3 +249,8 @@ sans conflit). `main` est de nouveau la version de référence. Sur le PC : `git
 Copie neuve de main : npm ci, TypeScript, exports iOS et Android OK. Serveur : 6 fonctions actives, 2 tâches
 programmées sans échec, test de bout en bout OK (compte temporaire supprimé). Site : 3 pages en ligne.
 Accord permanent du fondateur : reporter le travail dans main après chaque lot vérifié (règle dans CLAUDE.md).
+
+## 2026-12-22 — [cloud] Audit visuel et UX complet (constat, rien de corrigé)
+507 captures (3 tailles, tous écrans et états), données fictives, 0 appel Gemini. Rapport : docs/AUDIT-UX.md, images :
+docs/audit, outils pour refaire les captures : scripts/audit-ux. 2 bloquants : fin d'essai sans issue pendant la bêta,
+météo inventée (8°) si ville inconnue ou hors ligne. En attente de l'accord du fondateur avant toute correction.
