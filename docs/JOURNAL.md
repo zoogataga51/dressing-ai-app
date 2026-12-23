@@ -284,3 +284,8 @@ Jusqu'à 10 photos d'un coup, trois analyses à la fois, réessai photo par phot
 décolleté, transparence dans la même analyse (migration 0009 appliquée, analyze-garment v3 déployée). Mesuré sur 10 photos d'essai : 14 s, 0,89 centime.
 Décisions : « Jambes couvertes » = cheville par défaut, option « mollet » ; contrôle des looks pas encore codé ; anciens vêtements (12, dont 10
 concernés, 0,9 centime) pas analysés sans accord du fondateur. Ses fiches sont inchangées (empreintes identiques).
+
+## 2026-12-23 — [cloud] Lot 3, commit 2 : garde-robe, fiche, historique. Lot 3 à tester sur iPhone
+Photos des pièces dans l'historique, écrans vides avec une action, filtres présents seulement, recherche dans toute la garde-robe, « Pas encore portée »,
+noms sur deux lignes, bouton rond. Photos choisies mises à l'abri tout de suite, avant d'être allégées. Tests : scen8 et scen9 sur trois tailles.
+Non testable ici : sélecteur de photos et mémoire de l'iPhone. À redéposer sur OVH : site/confidentialite.html. Reste le lot 5, avec l'accord du fondateur.

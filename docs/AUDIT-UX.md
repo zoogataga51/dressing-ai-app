@@ -1,8 +1,18 @@
 # Audit visuel et UX — 22 décembre 2026
 
 **Statut : lot 1 corrigé le 22 décembre 2026 (les 2 bloquants compris) et validé sur iPhone. Lot 2 corrigé et validé sur iPhone le 23 décembre 2026.
-Lot 4 corrigé le 23 décembre 2026, à tester sur iPhone.
-Ordre décidé par le fondateur : ensuite lot 3, puis 5. En attente de son accord avant chaque lot.**
+Lot 4 corrigé et validé sur iPhone le 23 décembre 2026. Lot 3 corrigé le 23 décembre 2026, à tester sur iPhone.
+Reste le lot 5. En attente de l'accord du fondateur.**
+
+| Lot 3 | Ce qui a changé | Avant / après |
+|---|---|---|
+| Ajout, B3 | Jusqu'à 10 photos d'un coup, progression, photo ratée réessayée seule, reprise après fermeture, « Valider » toujours visible. | [01](audit/lot3/01-ajout.jpg), [02](audit/lot3/02-dix-photos.jpg) |
+| Fiche | Manches, longueur, décolleté, transparence (même analyse, « Je ne sais pas » possible). Fiche compacte, chaque case se corrige. | [05](audit/lot3/05-fiche.jpg) |
+| A6, C10, C11 | Historique : photos des pièces, « Pièce la plus portée » seulement si elle existe, « look décontracté ». | [04](audit/lot3/04-historique.jpg) |
+| B8 | Garde-robe et historique vides : dessin, phrase et bouton vers l'action suivante. | [03](audit/lot3/03-garde-robe.jpg), [04](audit/lot3/04-historique.jpg) |
+| B9, C9, C15 | Filtres présents seulement, recherche dans toute la garde-robe (sans accents), noms sur deux lignes, bouton rond. | [03](audit/lot3/03-garde-robe.jpg) |
+| B10, C14 | « Pas encore portée » ; « Chaussures » ; le compteur compte toute la garde-robe. | [05](audit/lot3/05-fiche.jpg), [02](audit/lot3/02-dix-photos.jpg) |
+| Sombre et grand texte | Mêmes écrans. | [06](audit/lot3/06-sombre-grand.jpg) |
 
 | Lot 1 | Ce qui a changé | Avant / après |
 |---|---|---|

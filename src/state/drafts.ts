@@ -24,9 +24,11 @@ export type PickedPhoto = { uri: string; width: number; height: number };
 
 export type Draft = {
   id: string; // sera l'identifiant du vêtement
-  photo: PickedPhoto; // photo choisie, utile tant qu'elle n'est pas rangée
-  /** Photo allégée et rangée dans le dossier durable. */
+  photo: PickedPhoto; // photo choisie, utile tant qu'elle n'est pas à l'abri
+  /** Photo à l'abri dans le dossier durable. */
   kept: boolean;
+  /** Photo allégée, prête à être envoyée. */
+  light: boolean;
   status: 'waiting' | 'working' | 'ready' | 'failed';
   reason?: AnalysisFailure;
   photoPath?: string; // photo déjà envoyée dans le bucket
@@ -74,14 +76,22 @@ export const isPending = (d: Draft) => d.status === 'waiting' || d.status === 'w
 
 // ───────────────────────── Analyse en arrière-plan ─────────────────────────
 
-/** Allège puis range la photo, l'une après l'autre (dix photos ouvertes en même temps saturent la mémoire). */
-function prepare(id: string) {
+/** Met la photo à l'abri tout de suite, puis l'allège, l'une après l'autre (dix photos ouvertes en même temps saturent la mémoire). */
+async function prepare(id: string) {
+  const picked = find(id);
+  if (picked && !picked.kept) {
+    // Copie impossible : on continue avec la photo d'origine.
+    await keepPhoto(id, picked.photo.uri).then(() => patch(id, { kept: true }), () => {});
+  }
   preparing = preparing.then(async () => {
     const d = find(id);
-    if (!d || d.kept || d.status !== 'waiting') return;
+    if (!d || d.light || d.status !== 'waiting') return;
+    const uri = draftUri(d);
     try {
-      await keepPhoto(id, await preparePhoto(d.photo));
-      patch(id, { kept: true });
+      if (!photoExists(uri)) throw new AnalysisError('photo');
+      const light = await preparePhoto({ ...d.photo, uri });
+      if (light !== uri) await keepPhoto(id, light);
+      patch(id, { kept: d.kept || light !== uri, light: true });
     } catch {
       patch(id, { status: 'failed', reason: 'photo' });
     }
@@ -92,7 +102,7 @@ function prepare(id: string) {
 function pump() {
   if (owner === undefined) return; // compte pas encore chargé
   while (running < PARALLEL) {
-    const d = state.drafts.find((x) => x.status === 'waiting' && x.kept);
+    const d = state.drafts.find((x) => x.status === 'waiting' && x.light);
     if (!d) return;
     running += 1;
     patch(d.id, { status: 'working' });
@@ -131,7 +141,7 @@ async function work(d: Draft, userId: string | null) {
 /** Ajoute des photos (dans la limite de 10 pièces en cours). Renvoie l'identifiant de la première. */
 export function addPhotos(photos: PickedPhoto[]): string | undefined {
   const added = photos.slice(0, MAX_DRAFTS - state.drafts.length)
-    .map(({ uri, width, height }): Draft => ({ id: Crypto.randomUUID(), photo: { uri, width, height }, kept: false, status: 'waiting', edits: {} }));
+    .map(({ uri, width, height }): Draft => ({ id: Crypto.randomUUID(), photo: { uri, width, height }, kept: false, light: false, status: 'waiting', edits: {} }));
   if (!added.length) return undefined;
   commit({ ...state, drafts: [...state.drafts, ...added] });
   added.forEach((d) => prepare(d.id));
@@ -143,7 +153,7 @@ export function retryDraft(id: string) {
   const d = find(id);
   if (d?.status !== 'failed') return;
   patch(id, { status: 'waiting', reason: undefined });
-  if (d.kept) pump(); else prepare(id);
+  if (d.light) pump(); else prepare(id);
 }
 
 export function editDraft(id: string, edits: Partial<GarmentGuess>) {
@@ -201,7 +211,7 @@ async function load(userId: string | null, isKnown: (id: string) => boolean) {
   const drafts = saved.drafts.filter((d) => !isKnown(d.id))
     .map((d) => (d.status === 'working' || d.reason === 'network' ? { ...d, status: 'waiting' as const, reason: undefined } : d));
   commit({ ...saved, drafts: [...drafts, ...state.drafts] });
-  drafts.filter((d) => !d.kept).forEach((d) => prepare(d.id));
+  drafts.filter((d) => !d.light).forEach((d) => prepare(d.id));
   pump();
 }
 

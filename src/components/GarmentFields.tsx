@@ -21,9 +21,9 @@ const FIELDS: Record<Key, { label: string; hint?: string; options: { id: string 
   pattern: { label: 'Motif', options: PATTERN_OPTIONS.map((p) => ({ id: p, label: p })) },
   seasons: { label: 'Saisons', hint: 'Plusieurs choix possibles.', options: SEASON_OPTIONS },
   sleeves: { label: 'Manches', options: SLEEVE_OPTIONS },
-  length: { label: 'Longueur', hint: 'Où s’arrête la pièce quand tu la portes ?', options: LENGTH_OPTIONS },
+  length: { label: 'Longueur', hint: 'Où s’arrête la pièce quand tu la portes\u00A0?', options: LENGTH_OPTIONS },
   neckline: { label: 'Décolleté', options: NECKLINE_OPTIONS },
-  sheer: { label: 'Transparent', hint: 'Est-ce qu’on voit à travers le tissu ?', options: SHEER_OPTIONS },
+  sheer: { label: 'Transparent', hint: 'Est-ce qu’on voit à travers le tissu\u00A0?', options: SHEER_OPTIONS },
   formality: { label: 'Style', options: [{ id: 1, label: 'Décontracté' }, { id: 2, label: 'Entre les deux' }, { id: 3, label: 'Habillé' }] },
   warmth: { label: 'Chaleur', options: [{ id: 1, label: 'Léger' }, { id: 2, label: 'Mi-saison' }, { id: 3, label: 'Chaud' }] },
 };

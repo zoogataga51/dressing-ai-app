@@ -11,8 +11,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, motion } from '@/theme/tokens';
 import type { Garment } from '@/types';
 
-function lastWornText(date?: string) {
-  if (!date) return 'Jamais portée avec Dressing AI';
+function lastWornText(date: string) {
   const days = Math.floor((Date.now() - new Date(date).getTime()) / 86_400_000);
   if (days <= 0) return 'Portée aujourd’hui';
   if (days === 1) return 'Portée hier';
@@ -65,8 +64,8 @@ export default function GarmentScreen() {
         <Animated.View entering={FadeInDown.delay(80).duration(motion.slow)} style={{ gap: 8 }}>
           <AppText style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 31 }}>{g.label}</AppText>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-            <Sticker tone="highlight" label={`${g.wearCount} fois portée`} rotate={-2} />
-            <Sticker tone="primary" label={lastWornText(g.lastWornAt)} rotate={2} />
+            {g.wearCount > 0 ? <Sticker tone="highlight" label={`${g.wearCount} fois portée`} rotate={-2} /> : null}
+            {g.lastWornAt ? <Sticker tone="primary" label={lastWornText(g.lastWornAt)} rotate={2} /> : <Sticker tone="highlight" label="Pas encore portée" rotate={-2} />}
           </View>
         </Animated.View>
 

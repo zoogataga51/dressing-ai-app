@@ -11,4 +11,4 @@ Rien ici ne part dans l'appli. Serveur, météo et IA sont simulés : aucun appe
    `scen5` : lot 1 (bêta gratuite, météo et ville, ajout quand l'IA est en panne). `scen6` : lot 2 (looks, photos, « Annuler », duels).
    Échecs normaux depuis les lots 1 et 2 : `12-abonnement`, `11-profil-x`, `03-questionnaire-x`, `06-jour-y` (flèche grisée).
 5. Planches : `python3 pl.py shots-apres sortie.jpg 300 393x852:<nom> …` ; paires avant | après : `aa.py` ; écrans qui ont changé : `cmp.py`.
-6. Lot 3 : `scen8` (plusieurs photos, reprise, fiche). Avant de compiler, remplacer `src/lib/draftPhotos.ts` de la copie par `draftPhotos.web.ts`.
+6. Lot 3 : `scen8` (plusieurs photos, reprise, fiche) et `scen9` (garde-robe, historique, écrans vides). Avant de compiler, remplacer `src/lib/draftPhotos.ts` de la copie par `draftPhotos.web.ts`.

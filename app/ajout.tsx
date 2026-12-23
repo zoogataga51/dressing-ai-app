@@ -23,7 +23,7 @@ import {
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, motion } from '@/theme/tokens';
 
-const TARGET = 10; // nombre de pièces avant le premier look
+const TARGET = 10; // garde-robe de départ conseillée
 
 const FAILURES: Record<AnalysisFailure, string> = {
   photo: 'Cette photo ne s’ouvre pas. Retire-la et choisis-en une autre.',
@@ -130,14 +130,14 @@ export default function AddGarmentScreen() {
   const failed = drafts.filter((d) => d.status === 'failed');
   const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 
-  const remaining = Math.max(0, TARGET - added);
+  const remaining = Math.max(0, TARGET - wardrobe.length); // toute la garde-robe compte, pas seulement cette fois-ci
   // Premier look possible dès qu'il y a un haut + un bas (ou une robe) + des chaussures.
   const missing = missingForFirstLook(wardrobe);
   const firstLookReady = missing.length === 0;
   const CHECKLIST = [
     { key: 'top', label: 'Un haut', done: !missing.some((m) => m.category === 'top') },
     { key: 'bottom', label: 'Un bas', done: !missing.some((m) => m.category === 'bottom') },
-    { key: 'shoes', label: 'Des chaussures', done: !missing.some((m) => m.category === 'shoes') },
+    { key: 'shoes', label: 'Chaussures', done: !missing.some((m) => m.category === 'shoes') },
   ];
 
   return (
@@ -153,7 +153,7 @@ export default function AddGarmentScreen() {
           {inOnboarding || !firstLookReady ? (
             <View style={{ backgroundColor: colors.inverse, borderRadius: 18, padding: 14, gap: 10 }}>
               <AppText variant="smallStrong" color={colors.onInverse}>
-                {firstLookReady ? 'Ton premier look est possible !' : 'Pour ton premier look, il te faut :'}
+                {firstLookReady ? 'Ton premier look est possible\u00A0!' : 'Pour ton premier look, il te faut\u00A0:'}
               </AppText>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {CHECKLIST.map((c) => (
@@ -168,11 +168,11 @@ export default function AddGarmentScreen() {
                 <>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <AppText variant="tiny" color={colors.onInverse} style={{ opacity: 0.8 }}>
-                      {remaining > 0 ? 'Vise 10 à 15 pièces pour des looks variés' : 'Belle garde-robe de départ !'}
+                      {remaining > 0 ? 'Vise 10 à 15 pièces pour des looks variés' : 'Belle garde-robe de départ\u00A0!'}
                     </AppText>
-                    <AppText variant="tiny" color={colors.onInverse} style={{ fontFamily: fonts.bodyBold }}>{added}/{TARGET}</AppText>
+                    <AppText variant="tiny" color={colors.onInverse} style={{ fontFamily: fonts.bodyBold }}>{remaining > 0 ? `${wardrobe.length}/${TARGET}` : `${wardrobe.length} pièces`}</AppText>
                   </View>
-                  <ProgressBar value={added / TARGET} color={colors.highlight} track={colors.onInverse + '33'} />
+                  <ProgressBar value={wardrobe.length / TARGET} color={colors.highlight} track={colors.onInverse + '33'} />
                 </>
               ) : null}
             </View>
