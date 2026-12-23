@@ -9,7 +9,10 @@ const thinking = (process.argv[3] ?? 'low') as 'minimal' | 'low' | 'medium' | 'h
 const apiKey = process.env.GEMINI_API_KEY ?? 'injectee-par-le-proxy';
 let three = 0, kept = 0, cost = 0, ms = 0, errors = 0, retries = 0;
 for (const c of CASES) {
-  const prompt = buildOutfitPrompt({ wardrobe: c.wardrobe, answers: c.answers, styles: c.styles, weather: c.weather, mood: c.mood });
+  // LAB_DAY=2026-12-26 pour essayer un samedi. Profils inventés : l'accord sur la couverture est considéré donné.
+  const answers = { ...c.answers, coverageConsent: ['banc d’essai'] };
+  const day = process.env.LAB_DAY ?? new Date().toISOString().slice(0, 10);
+  const prompt = buildOutfitPrompt({ wardrobe: c.wardrobe, answers, day, styles: c.styles, weather: c.weather, mood: c.mood });
   try {
     const r = await composeOutfits({ apiKey, models, prompt, wardrobe: c.wardrobe, weather: c.weather, thinking, timeoutMs: 60_000 });
     kept += r.ok.length; cost += r.costEur; ms += r.ms; if (r.ok.length >= 3) three++; if (r.attempts > 1) retries++;

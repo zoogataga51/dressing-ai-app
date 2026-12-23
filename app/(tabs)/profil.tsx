@@ -4,13 +4,15 @@ import { Alert, Linking, ScrollView, Share, View } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, withSpring, withTiming } from 'react-native-reanimated';
 import { AppText } from '@/components/AppText';
 import { CityField, useCityChoice } from '@/components/CityField';
+import { PreferenceSheet } from '@/components/PreferenceSheet';
 import { PressableScale } from '@/components/PressableScale';
 import { Sheet } from '@/components/Sheet';
 import { Button, Card, Chip, Row, Screen } from '@/components/ui';
 import { getAccess } from '@/lib/access';
 import { scheduleMorningNotification } from '@/lib/notifications';
 import { track } from '@/lib/analytics';
-import { STYLE_OPTIONS_BY_ID } from '@/data/questionnaire';
+import { PROFILE_QUESTIONS, QUESTIONS, questionsFor, rayonOf, STYLE_OPTIONS_BY_ID } from '@/data/questionnaire';
+import { coverageOf, needsConsent, pendingCoverage } from '@/lib/coverage';
 import { supabase } from '@/lib/supabase';
 import { useStore } from '@/state/AppStore';
 import { useAuth } from '@/state/AuthStore';
@@ -30,10 +32,11 @@ function Toggle({ on }: { on: boolean }) {
   );
 }
 
-function Section({ title, children, delay }: { title: string; children: React.ReactNode; delay: number }) {
+function Section({ title, children, delay, note }: { title: string; children: React.ReactNode; delay: number; note?: string }) {
   return (
     <Animated.View entering={FadeInDown.delay(delay).duration(motion.slow)} style={{ gap: 8 }}>
       <AppText variant="eyebrow">{title}</AppText>
+      {note ? <AppText variant="small" muted>{note}</AppText> : null}
       <Card>{children}</Card>
     </Animated.View>
   );
@@ -80,6 +83,20 @@ export default function ProfileScreen() {
   }, [ville]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const styles = (profile.answers['styles'] ?? []).map((id) => STYLE_OPTIONS_BY_ID[id]?.label).filter(Boolean) as string[];
+  // Préférences facultatives (déplacées de l'inscription), plus la couverture, modifiable et effaçable ici.
+  const prefs = questionsFor(rayonOf(profile.answers), [...PROFILE_QUESTIONS, QUESTIONS.find((q) => q.id === 'coverage')!]);
+  const [prefId, setPrefId] = useState<string | null>(null);
+  const prefValue = (q: (typeof prefs)[number]) => {
+    if (q.id === 'coverage') {
+      // Réponse sensible : jamais affichée en clair dans la liste.
+      const ids = coverageOf(profile.answers);
+      return pendingCoverage(profile.answers).length ? 'À confirmer' : needsConsent(ids) ? 'Enregistré' : ids.length ? 'Rien d’indiqué' : 'Ajouter';
+    }
+    const ids = profile.answers[q.id] ?? [];
+    if (!ids.length) return 'Ajouter';
+    const only = q.options?.find((o) => o.id === ids[0]);
+    return ids.length > 1 ? `${ids.length} choix` : only?.brief ?? only?.label ?? 'Ajouter';
+  };
   const access = getAccess(profile);
   const badge = auth.demo || !auth.userId ? 'Mode démo'
     : access.state === 'beta' ? 'Bêta gratuite'
@@ -123,6 +140,12 @@ export default function ProfileScreen() {
             </View>
           </PressableScale>
         </Animated.View>
+
+        <Section title="Affiner mes looks" delay={90} note="Facultatif. Pris en compte dans tes prochains looks.">
+          {prefs.map((q, i) => (
+            <Row key={q.id} label={q.short ?? q.title} value={prefValue(q)} last={i === prefs.length - 1} onPress={() => setPrefId(q.id)} />
+          ))}
+        </Section>
 
         <Section title="Chaque matin" delay={120}>
           <Row label="Ville pour la météo" value={profile.city} onPress={openCity} />
@@ -188,6 +211,8 @@ export default function ProfileScreen() {
 
         <AppText variant="tiny" muted style={{ textAlign: 'center', marginTop: space.sm }}>Dressing AI · version 0.1 (bêta)</AppText>
       </ScrollView>
+
+      <PreferenceSheet question={prefs.find((q) => q.id === prefId) ?? null} onClose={() => setPrefId(null)} />
 
       <Sheet visible={sheet === 'city'} title="Ta ville" onClose={() => setSheet(null)}>
         <CityField state={city} onSubmit={saveCity} />

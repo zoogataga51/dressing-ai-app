@@ -272,3 +272,9 @@ Garder 8 : prénom, rayon, ville, code vestimentaire, couverture, couleurs évit
 temps le matin, image, couleurs aimées, audace, mise en valeur. Supprimer 6 : taille, chaussures, accessoires, bonne humeur, confiance, flemme.
 Duels 10 → 6 : femme w1 w2 w4 w5 w6 w8, homme m1 m4 m6 m7 m8 m10 (les 10 styles restent couverts). Constats : « accessoires » n'est jamais
 envoyé à l'IA (voile coché là seulement = ignoré) ; couverture demandée à l'IA mais pas contrôlée ensuite. Lot 2 : test iPhone en cours.
+
+## 2026-12-23 — [cloud] Audit : lot 4 corrigé (inscription), à tester sur iPhone. Lot 2 validé par le fondateur
+8 questions, 6 duels, 6 facultatives dans le Profil, 6 supprimées (réponses gardées en base, plus envoyées à l'IA). Couverture et voile : rien n'est
+utilisé ni envoyé sans accord explicite (`answers.coverageConsent`, src/lib/coverage.ts + serveur). Jour de la semaine envoyé à l'IA. Duels « Les deux » :
+w4 m4 w5 m7 w8 m10 et calcul des styles plus juste (scripts/check-signup.mjs). generate-outfits v9 et morning-looks v8 déployées, réponses réelles
+inchangées (empreintes identiques). Proposition écrite, non codée : docs/CONTROLE-COUVERTURE.md. À redéposer sur OVH : site/cgu.html, site/confidentialite.html.

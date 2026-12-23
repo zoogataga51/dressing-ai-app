@@ -6,7 +6,7 @@ const fs = require('fs');
 const SLIDES = [
   { shot: 'raw_4_humeur', title: 'Ton look du jour, prêt au réveil.', sub: 'Composé avec TES vêtements, selon la météo et ton humeur.', sticker: '3 looks chaque matin', dark: false },
   { shot: 'raw_5_garderobe', title: 'Ta garde-robe, dans ta poche.', sub: 'Une photo : l’IA reconnaît le type, la couleur et la saison.', sticker: 'Ajout en 1 photo', dark: true },
-  { shot: 'raw_1_duel', title: 'Ton style, cerné en 3 minutes.', sub: 'Quelques questions et des duels de looks.', sticker: 'Sans prise de tête', dark: false },
+  { shot: 'raw_1_duel', title: 'Ton style, cerné en 2 minutes.', sub: 'Quelques questions et des duels de looks.', sticker: 'Sans prise de tête', dark: false },
   { shot: 'raw_6_historique', title: 'Porte tout. Pas toujours la même chose.', sub: 'L’appli fait tourner toute ta garde-robe.', sticker: 'Fini le « rien à me mettre »', dark: true },
   { shot: 'raw_0_accueil', title: '7 jours offerts.', sub: 'Sans carte bancaire. Ensuite 6,99 € par mois ou 39,99 € par an.', sticker: 'Essai gratuit', dark: true },
 ];

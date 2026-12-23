@@ -1,5 +1,5 @@
 /**
- * Duels de looks (inscription) : la personne choisit entre deux looks, 10 fois.
+ * Duels de looks (inscription) : la personne choisit entre deux looks, 6 fois.
  *
  * Les images sont générées par IA à partir des `imagePrompt` (aucune vraie personne, aucun visuel copié) :
  * scripts/duel-images, rangées dans assets/duels/. Sans image, l'appli affiche les pièces en pastilles de couleur.
@@ -69,7 +69,7 @@ export const DUELS_WOMEN: Duel[] = [
     b: look('w7b', 'Camaïeu de beige', ['minimal', 'chic'], 2, [['Manteau', '#C9A982'], ['Pull', '#F0E6D2'], ['Pantalon', '#C9A982'], ['Bottines', '#6B4A33']],
       'camel wool coat, cream sweater, beige trousers, brown ankle boots') },
   { id: 'w8',
-    a: look('w8a', 'Superpositions modestes', ['modest', 'boho'], 2, [['Tunique longue', '#5E7451'], ['Pantalon fluide', '#F0E6D2'], ['Voile', '#F0E6D2'], ['Baskets', '#F5F3EE']],
+    a: look('w8a', 'Tunique fluide', ['modest', 'boho'], 2, [['Tunique longue', '#5E7451'], ['Pantalon fluide', '#F0E6D2'], ['Voile', '#F0E6D2'], ['Baskets', '#F5F3EE']],
       'long khaki tunic, flowy cream trousers, cream hijab, white sneakers'),
     b: look('w8b', 'Street sportif', ['street', 'sporty'], 1, [['Veste de survêt', '#24314F'], ['Brassière', '#1B1B1F'], ['Legging', '#1B1B1F'], ['Baskets', '#F5F3EE']],
       'navy retro track jacket, black sports top, black leggings, white sneakers') },
@@ -138,23 +138,39 @@ export const DUELS_MEN: Duel[] = [
       'blue denim jacket, black tee, black jeans, white sneakers') },
 ];
 
+/**
+ * Les 6 duels montrés à l'inscription (lot 4 de l'audit). Les autres restent dans les listes ci-dessus, sans être affichés.
+ * « Les deux » : 3 duels femme et 3 duels homme, choisis pour que chacun des 10 styles soit proposé ET puisse ressortir
+ * au résultat (vérifié par scripts/check-duels.ts, à relancer après toute modification).
+ */
+const SHOWN = {
+  women: ['w1', 'w2', 'w4', 'w5', 'w6', 'w8'],
+  men: ['m1', 'm4', 'm6', 'm7', 'm8', 'm10'],
+  both: ['w4', 'm4', 'w5', 'm7', 'w8', 'm10'],
+};
+const BY_ID = new Map([...DUELS_WOMEN, ...DUELS_MEN].map((d) => [d.id, d]));
+
 export function duelsFor(wardrobe: string | undefined): Duel[] {
-  if (wardrobe === 'men') return DUELS_MEN;
-  // « Les deux » : on alterne un duel femme et un duel homme pour couvrir tous les styles.
-  if (wardrobe === 'both') return DUELS_WOMEN.slice(0, 5).flatMap((w, k) => [w, DUELS_MEN[k]]);
-  return DUELS_WOMEN;
+  const ids = SHOWN[wardrobe === 'men' || wardrobe === 'both' ? wardrobe : 'women'];
+  return ids.map((id) => BY_ID.get(id)!);
 }
 
-/** Transforme les choix en styles préférés (les 3 plus choisis). */
+/**
+ * Transforme les choix en styles préférés (3 au maximum) : on compare le nombre de fois où un style est choisi au nombre
+ * de fois où il est proposé. Ainsi un style proposé une seule fois (rock, vintage…) n'est pas désavantagé.
+ */
 export function stylesFromDuels(duels: Duel[], choices: { duelId: string; picked: 'a' | 'b' | 'none' }[]): string[] {
-  const score: Record<string, number> = {};
+  const shown: Record<string, number> = {};
+  const won: Record<string, number> = {};
   for (const c of choices) {
     const d = duels.find((x) => x.id === c.duelId);
-    if (!d || c.picked === 'none') continue;
-    const won = c.picked === 'a' ? d.a : d.b;
-    const lost = c.picked === 'a' ? d.b : d.a;
-    won.styles.forEach((s) => { score[s] = (score[s] ?? 0) + 1; });
-    lost.styles.forEach((s) => { score[s] = (score[s] ?? 0) - 0.3; });
+    if (!d) continue;
+    for (const side of ['a', 'b'] as const) {
+      for (const s of d[side].styles) {
+        shown[s] = (shown[s] ?? 0) + 1;
+        if (c.picked === side) won[s] = (won[s] ?? 0) + 1;
+      }
+    }
   }
-  return Object.entries(score).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k);
+  return Object.keys(won).sort((a, b) => won[b] / shown[b] - won[a] / shown[a] || won[b] - won[a]).slice(0, 3);
 }

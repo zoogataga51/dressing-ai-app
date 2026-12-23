@@ -11,9 +11,10 @@
  *  - pas de pièce portée récemment ;
  *  - accord des couleurs (neutres + une seule couleur forte) ;
  *  - cohérence du niveau d'habillé selon l'humeur et entre les pièces (pas de mocassins habillés avec un sweat) ;
- *  - préférences de couverture respectées (voile dans chaque tenue, jambes couvertes).
+ *  - avec l'accord de la personne : voile dans chaque tenue, jambes couvertes.
  */
 import { luminance } from './color';
+import { usableCoverage } from './coverage';
 import type { Garment, Mood, Outfit, Weather } from '@/types';
 
 const NEUTRAL_HEX_DISTANCE = 40; // écart max entre R, G et B pour qu'une couleur soit « neutre »
@@ -86,8 +87,8 @@ export type EnginePrefs = { wearsHijab?: boolean; coverLegs?: boolean };
 
 /** Préférences utiles au moteur, tirées des réponses au questionnaire. */
 export function prefsFromAnswers(answers: Record<string, string[]>): EnginePrefs {
-  const coverage = answers['coverage'] ?? [];
-  return { wearsHijab: coverage.includes('hijab') || (answers['accessories'] ?? []).includes('hijab'), coverLegs: coverage.includes('legs') };
+  const coverage = usableCoverage(answers);
+  return { wearsHijab: coverage.includes('hijab'), coverLegs: coverage.includes('legs') };
 }
 
 const isVeil = (g: Garment) => /voile|hijab/i.test(g.subtype);

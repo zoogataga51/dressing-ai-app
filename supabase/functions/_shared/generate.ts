@@ -105,7 +105,7 @@ async function generateUnlocked(admin: SupabaseClient, userId: string, opts: Gen
   const recentOutfits = (past ?? []).filter((o) => o.status === 'worn').slice(0, 7).map((o) => `${o.for_date} : ${describe(o.garment_ids)}`);
   const disliked = (past ?? []).filter((o) => o.status === 'disliked').slice(0, 8).map((o) => describe(o.garment_ids));
 
-  const prompt = buildOutfitPrompt({ wardrobe: available, answers: profile?.answers ?? {}, styles: profile?.styles ?? [], weather, mood, recentOutfits, disliked });
+  const prompt = buildOutfitPrompt({ wardrobe: available, answers: profile?.answers ?? {}, styles: profile?.styles ?? [], weather, mood, day, recentOutfits, disliked });
 
   // 3. Appel à l'IA, contrôle qualité, enregistrement.
   try {

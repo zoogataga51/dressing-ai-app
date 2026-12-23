@@ -23,6 +23,7 @@ Règles impératives (une tenue qui en enfreint une est refusée) :
 8. Cohérence de formalité et d'usage : mélanger chic et décontracté est bienvenu (baskets et blazer, abaya et baskets), mais pas de contresens : pas d'escarpins ou de mocassins habillés avec un jogging, un short ou un legging, pas d'escarpins avec un sac banane.
 9. Les 3 tenues sont nettement différentes : chacune a un bas ou une robe différent si possible, et des chaussures différentes si possible.
 10. Fais tourner la garde-robe : favorise les pièces peu portées ou pas portées depuis longtemps.
+11. Code vestimentaire : il s'applique les jours de travail ou de cours, c'est-à-dire du lundi au vendredi par défaut. Le samedi et le dimanche, ignore-le et compose des tenues de week-end, selon l'humeur et le style. Le jour est indiqué dans JOUR.
 Style : les 3 tenues respectent l'humeur du jour (une humeur « chic » = 3 tenues chics, pas de short ni de casquette si la garde-robe permet mieux) et le style de la personne. Si elle accepte la nouveauté, la 3e tenue peut être plus audacieuse.
 Textes en français, tutoiement, ton chic et chaleureux :
 - Français impeccable avec TOUS les accents (« Éclat bohème », jamais « Eclat boheme »), majuscule seulement au premier mot.
@@ -75,34 +76,38 @@ const LABELS: Record<string, Record<string, string>> = {
   boldness: { safe: 'reste dans sa zone de confort', bit: 'un peu de nouveauté', surprise: 'aime être surpris' },
   fits: { slim: 'ajusté', regular: 'droit', loose: 'ample', oversize: 'oversize' },
   highlight: { waist: 'la taille', legs: 'les jambes', shoulders: 'les épaules', arms: 'les bras', nothing: 'rien en particulier' },
-  height: { short: 'moins de 1,60 m', medium: '1,60 à 1,75 m', tall: 'plus de 1,75 m' },
-  shoes: { sneakers: 'baskets', boots: 'boots', loafers: 'mocassins', heels: 'talons', flats: 'ballerines', sandals: 'sandales' },
-  goodMood: { color: 'de la couleur', favorite: 'sa pièce préférée', dressy: 'plus habillé', same: 'rien ne change' },
-  confidence: { black: 'tout en noir', statement: 'une pièce forte', comfort: 'confort absolu', sharp: 'très habillé' },
-  lazy: { jogging: 'jogging assumé', jeans: 'jean et sweat', dress: 'robe simple', effort: 'fait quand même un effort' },
 };
 const COLORS: Record<string, string> = {
   black: 'noir', white: 'blanc', beige: 'beige et camel', grey: 'gris', navy: 'marine', blue: 'bleu', green: 'vert et kaki', brown: 'marron',
   red: 'rouge et bordeaux', pink: 'rose', yellow: 'jaune et moutarde', purple: 'violet et prune', pastel: 'pastels', bright: 'couleurs vives', none: 'aucune',
 };
 const QUESTION_TEXT: Record<string, string> = {
-  wardrobe: 'Rayon', week: 'Semaine', dresscode: 'Code vestimentaire', morningTime: 'Temps le matin', coverage: 'Couverture (STRICT)',
+  wardrobe: 'Rayon', week: 'Semaine', dresscode: 'Code vestimentaire au travail ou en cours', morningTime: 'Temps le matin', coverage: 'Couverture (STRICT)',
   image: 'Veut paraître', colorsLoved: 'Couleurs aimées', colorsAvoid: 'Couleurs évitées', prints: 'Imprimés', boldness: 'Audace',
-  fits: 'Coupes préférées', highlight: 'Aime mettre en valeur', height: 'Taille', shoes: 'Chaussures préférées',
-  goodMood: 'Bonne humeur → porte', confidence: 'Besoin de confiance → porte', lazy: 'Jour de flemme → porte',
+  fits: 'Coupes préférées', highlight: 'Aime mettre en valeur',
 };
 
 const STYLE_TEXT: Record<string, string> = {
-  classic: 'classique', street: 'streetwear', minimal: 'minimaliste', chic: 'chic', modest: 'modeste', boho: 'bohème',
+  classic: 'classique', street: 'streetwear', minimal: 'minimaliste', chic: 'chic', modest: 'mode couvrante (pièces longues, fluides)', boho: 'bohème',
   sporty: 'sportswear', vintage: 'vintage', rock: 'rock', colorful: 'coloré',
 };
+
+/** Ce qu'on a le droit et l'intérêt d'envoyer à l'IA pour une question. */
+function usableAnswers(q: string, answers: Record<string, string[]>): string[] {
+  const ids = answers[q] ?? [];
+  // Réponses sensibles : jamais envoyées sans accord explicite (même règle que src/lib/coverage.ts).
+  if (q === 'coverage') return answers.coverageConsent?.length ? ids.filter((id) => id !== 'none' && id !== 'skip') : [];
+  // Couleur à la fois aimée et évitée (anciens comptes) : on l'évite.
+  if (q === 'colorsLoved') return ids.filter((id) => !answers.colorsAvoid?.includes(id));
+  return ids;
+}
 
 export function describeProfile(answers: Record<string, string[]> = {}, styles: string[] = []): string {
   const lines: string[] = [];
   if (styles.length) lines.push(`Styles préférés (déduits de ses choix) : ${styles.map((s) => STYLE_TEXT[s] ?? s).join(', ')}`);
   for (const [q, label] of Object.entries(QUESTION_TEXT)) {
-    const ids = answers[q];
-    if (!ids?.length) continue;
+    const ids = usableAnswers(q, answers);
+    if (!ids.length) continue;
     const dict = q.startsWith('colors') ? COLORS : LABELS[q] ?? {};
     lines.push(`${label} : ${ids.map((id) => dict[id] ?? id).join(', ')}`);
   }
@@ -111,9 +116,18 @@ export function describeProfile(answers: Record<string, string[]> = {}, styles: 
 
 const CAT_FR: Record<string, string> = { top: 'haut', bottom: 'bas', dress: 'robe', outer: 'veste', shoes: 'chaussures', accessory: 'accessoire' };
 
+const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+/** « 2026-12-26 » → « samedi (week-end) ». Calculé en UTC : c'est une date, pas une heure. */
+export function describeDay(day: string): string {
+  const d = new Date(`${day}T00:00:00Z`).getUTCDay();
+  return `${DAYS[d]} (${d === 0 || d === 6 ? 'week-end : le code vestimentaire ne s’applique pas' : 'jour de semaine'})`;
+}
+
 export function buildOutfitPrompt(opts: {
   wardrobe: WardrobeItem[]; answers?: Record<string, string[]>; styles?: string[]; weather: Weather; mood: Mood;
   recentOutfits?: string[]; disliked?: string[];
+  /** Jour des tenues (AAAA-MM-JJ, date locale de la personne). */
+  day: string;
 }): string {
   const w = opts.weather;
   const weather = `${w.city ? `${w.city}, ` : ''}${w.tempC} °C ressentis pour la journée${w.minC != null && w.maxC != null ? ` (min ${w.minC}, max ${w.maxC})` : ''}, ${
@@ -126,6 +140,7 @@ export function buildOutfitPrompt(opts: {
   ].filter(Boolean).join(' | ')).join('\n');
   return [
     `PROFIL\n${describeProfile(opts.answers, opts.styles) || 'Non renseigné'}`,
+    `JOUR\n${describeDay(opts.day)}`,
     `MÉTÉO\n${weather}`,
     `HUMEUR DU JOUR\n${MOOD_TEXT[opts.mood] ?? MOOD_TEXT.free}`,
     opts.recentOutfits?.length ? `TENUES DES DERNIERS JOURS (à ne pas refaire)\n${opts.recentOutfits.join('\n')}` : '',

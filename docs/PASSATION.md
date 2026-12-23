@@ -22,8 +22,9 @@ puis les dernières entrées de `docs/JOURNAL.md`.
   Display + texte en Inter ; stickers penchés, cartes teintées par les vêtements, mode sombre bleu nuit.
   (Ancienne identité cobalt/corail/Syne abandonnée : le fondateur n'aimait pas les couleurs ni la police large.)
 - Animations partout mais courtes ; jamais de barre de défilement visible.
-- Inscription : questionnaire (src/data/questionnaire.ts) puis 10 duels de looks (src/data/duels.ts) qui déduisent
-  le style ; pas de note sur 10. L'inscription sera raccourcie après la bêta selon les abandons mesurés.
+- Inscription : questionnaire (src/data/questionnaire.ts) puis 6 duels de looks (src/data/duels.ts) qui déduisent
+  le style ; pas de note sur 10. Raccourcie le 2026-12-23 (lot 4) : 8 questions, 6 facultatives dans le Profil, 6 supprimées
+  (réponses gardées en base, inutilisées). Couverture et voile : accord explicite obligatoire. Contrôle : scripts/check-signup.mjs.
 - Images des duels : générées par IA à partir des `imagePrompt` (jamais de photos Pinterest / personnes réelles).
 - Abonnement 6,99 €/mois ou 39,99 €/an, essai 7 jours, codes promo influenceurs (RevenueCat, plus tard).
 - Paiement Apple (99 $) et Google (25 $) : le fondateur paiera quand l'appli sera finalisée (nécessaire pour la bêta).

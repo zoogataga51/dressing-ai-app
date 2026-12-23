@@ -1,7 +1,8 @@
 # Audit visuel et UX — 22 décembre 2026
 
-**Statut : lot 1 corrigé le 22 décembre 2026 (les 2 bloquants compris) et validé sur iPhone. Lot 2 corrigé le 23 décembre 2026, à tester sur iPhone.
-Ordre décidé ensuite par le fondateur : lot 4, puis 3, puis 5. En attente de son accord avant chaque lot.**
+**Statut : lot 1 corrigé le 22 décembre 2026 (les 2 bloquants compris) et validé sur iPhone. Lot 2 corrigé et validé sur iPhone le 23 décembre 2026.
+Lot 4 corrigé le 23 décembre 2026, à tester sur iPhone.
+Ordre décidé par le fondateur : ensuite lot 3, puis 5. En attente de son accord avant chaque lot.**
 
 | Lot 1 | Ce qui a changé | Avant / après |
 |---|---|---|
@@ -23,6 +24,19 @@ Ordre décidé ensuite par le fondateur : lot 4, puis 3, puis 5. En attente de s
 | C3 | « Annuler » pendant 6 secondes après les deux boutons (téléphone et base remis comme avant) ; flèche retour dans les duels. | [image](audit/lot2/03-annuler.jpg) |
 | C4 | Flèche grisée au premier et au dernier look. | [image](audit/lot2/01-look-du-jour.jpg) |
 | C17 | Bandeau « C'est noté » : marges correctes, hauteur adaptée au texte. | [image](audit/lot2/03-annuler.jpg) |
+
+| Lot 4 | Ce qui a changé | Avant / après |
+|---|---|---|
+| B2 | 30 étapes → 14 : 8 questions et 6 duels. 6 questions facultatives dans le Profil, 6 supprimées (réponses gardées en base) | [03](audit/lot4/03-questions.jpg), [05](audit/lot4/05-profil.jpg) |
+| A4 | Accueil : 3 vrais looks. Résultat : les looks choisis | [01](audit/lot4/01-accueil-resultat.jpg) |
+| A5 | Duels : tenue entière, même cadre pour tous, 4 images nettoyées (bords de papier, fenêtre) | [02](audit/lot4/02-duels.jpg) |
+| A11 | Fondu au-dessus du bouton | [03](audit/lot4/03-questions.jpg) |
+| B5, B6 | « Y a-t-il des parties du corps que tu préfères couvrir ? » ; « Modeste » → « Mode couvrante » ; « Superpositions modestes » → « Tunique fluide » | [01](audit/lot4/01-accueil-resultat.jpg), [02](audit/lot4/02-duels.jpg) |
+| C12 | Une couleur ne peut plus être aimée et évitée : le dernier choix l'emporte | [05](audit/lot4/05-profil.jpg) |
+| C13 | « Passer cette question » discret, double appui sans effet | [03](audit/lot4/03-questions.jpg) |
+| Ajout | Couverture et voile : accord explicite, modifiable et effaçable dans le Profil, demandé aussi aux comptes existants | [04](audit/lot4/04-accord-voile.jpg) |
+| Ajout | L'IA connaît le jour : code vestimentaire du lundi au vendredi | |
+| Contrôle | Mode sombre, grand texte, petit iPhone | [06](audit/lot4/06-sombre-grand-petit.jpg) |
 
 Les tableaux ci-dessous décrivent l'appli **avant** correction.
 

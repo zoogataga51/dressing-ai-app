@@ -26,18 +26,17 @@ const { chromium } = require('playwright');
   for (let i = 0; i < 20; i++) {
     const body = await page.locator('body').innerText();
     if (body.includes('Lequel tu porterais')) break;
-    if (body.includes('Tu as des préférences de couverture')) await shot('5_couverture_homme');
-    if (body.includes('Les chaussures que tu portes')) await shot('6_chaussures_homme');
+    if (body.includes('Y a-t-il des parties du corps')) await shot('5_couverture_homme');
     await page.waitForTimeout(600);
     const opts = page.locator('[role="checkbox"]');
     const checked = await page.locator('[role="checkbox"][aria-checked="true"]').count();
     if ((await opts.count()) && !checked) { await opts.first().click(); await page.waitForTimeout(700); }
-    const btn = page.getByText(/^(Continuer|Passer|Passer aux duels de looks)$/);
+    const btn = page.getByText(/^(Continuer|Passer cette question|Passer aux duels de looks)$/);
     if (await btn.count()) { await btn.last().click({ timeout: 3000 }).catch(() => console.log('bouton bloqué :', body.split('\n').slice(0, 4).join(' | '))); }
     await page.waitForTimeout(700);
   }
   await shot('7_duels');
-  for (let i = 0; i < 10; i++) { await page.locator('[aria-label^="Je préfère"]').first().click().catch(() => {}); await page.waitForTimeout(900); }
+  for (let i = 0; i < 6; i++) { await page.locator('[aria-label^="Je préfère"]').first().click().catch(() => {}); await page.waitForTimeout(900); }
   await shot('8_profil_style');
   await click('Ajouter mes vêtements'); await page.waitForTimeout(1000); await shot('9_ajout');
   await page.goto('http://localhost:8099/', { waitUntil: 'networkidle' }); await page.waitForTimeout(3500); await shot('10_aujourdhui');

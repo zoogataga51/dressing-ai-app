@@ -21,12 +21,12 @@ const { chromium } = require('playwright');
     const checked = await page.locator('[role="checkbox"][aria-checked="true"]').count();
     const opts = page.locator('[role="checkbox"]');
     if ((await opts.count()) && !checked) { await opts.first().click(); await page.waitForTimeout(700); }
-    const btn = page.getByText(/^(Continuer|Passer|Passer aux duels de looks)$/);
+    const btn = page.getByText(/^(Continuer|Passer cette question|Passer aux duels de looks)$/);
     if (await btn.count()) await btn.last().click({ timeout: 3000 }).catch(() => {});
     await page.waitForTimeout(700);
   }
   await page.waitForTimeout(1500); await shot('1_duel');
-  for (let i = 0; i < 10; i++) { await page.locator('[aria-label^="Je préfère"]').first().click().catch(() => {}); await page.waitForTimeout(900); }
+  for (let i = 0; i < 6; i++) { await page.locator('[aria-label^="Je préfère"]').first().click().catch(() => {}); await page.waitForTimeout(900); }
   await page.waitForTimeout(1200); await shot('2_style');
   await click('Ajouter mes vêtements'); await page.waitForTimeout(1500);
   await page.goto('http://localhost:8099/', { waitUntil: 'networkidle' }); await page.waitForTimeout(3500); await shot('3_aujourdhui');

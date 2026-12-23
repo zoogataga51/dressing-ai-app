@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-_Mise à jour : 23 novembre 2026_
+_Mise à jour : 23 décembre 2026_
 
 ## En bref
 
@@ -12,26 +12,34 @@ Dressing AI est édité par Muhammed Delikaya (éditeur non professionnel ; coor
 
 ## Ce qu’on collecte
 - Ton compte : ton adresse e-mail (pour la connexion par code).
-- Ton profil de style : prénom, ville, réponses au questionnaire et choix des duels de looks.
+- Ton profil de style : prénom, ville, réponses au questionnaire (à l’inscription et dans le Profil) et choix des duels de looks.
 - Ta garde-robe : les photos de tes vêtements et leur description (type, couleur, coupe, matière, saison).
 - Ton utilisation : looks proposés, portés ou refusés, humeur choisie, et des statistiques d’usage (ouverture de l’appli, étapes de l’inscription).
 - Ton abonnement : son statut et sa date de fin. Le paiement lui-même est géré par Apple ou Google : on ne voit jamais ta carte bancaire.
 
 ## Données sensibles
 
-Certaines réponses facultatives, comme « Je porte le voile » ou des préférences de couverture, peuvent révéler tes convictions religieuses. Tu n’es jamais obligé·e de les donner.
+La question « Y a-t-il des parties du corps que tu préfères couvrir ? » est facultative. Certaines réponses, surtout « Je porte le voile », peuvent révéler tes convictions religieuses. Tu peux passer la question ou choisir « Je préfère ne pas répondre ».
 
-Si tu les indiques, tu consens explicitement à ce qu’on les utilise uniquement pour respecter ces préférences dans tes looks. Elles ne sont ni partagées, ni utilisées à d’autres fins. Tu peux les retirer à tout moment en refaisant le questionnaire, ou tout effacer en supprimant ton compte.
+Si tu réponds, on te demande un accord explicite, avec une case à cocher, et on garde la date de cet accord. Tes réponses servent uniquement à composer tes looks : elles sont enregistrées dans ton compte et transmises à l’IA Gemini de Google, qui compose les tenues. Sans ton accord, elles ne sont pas utilisées et ne sont pas transmises à l’IA.
+
+L’IA reçoit tes préférences comme une consigne, mais elle peut se tromper : on ne garantit pas encore qu’elles soient respectées dans chaque look. Vérifie la tenue avant de la porter.
+
+Tu peux changer d’avis à tout moment dans Profil > Affiner mes looks > Zones à couvrir : modifier ta réponse, ou l’effacer. L’effacer retire aussi ton accord, et l’IA ne la reçoit plus pour tes prochains looks.
+
+Si tu avais déjà répondu avant le 23 décembre 2026, ta réponse est gardée mais mise en pause : elle n’est plus utilisée tant que tu n’as pas donné cet accord dans l’appli.
+
+Le style « Mode couvrante », déduit des duels de looks, est un goût vestimentaire : on n’en déduit rien sur tes convictions.
 
 ## Pourquoi, et sur quelle base
 - Fournir le service (compte, garde-robe, looks du jour, abonnement) : exécution du contrat.
-- Respecter tes préférences sensibles : ton consentement explicite.
+- Tenir compte de tes préférences sensibles (zones du corps à couvrir, voile) : ton consentement explicite, que tu peux retirer à tout moment.
 - La notification du matin : ton consentement (réglable dans les réglages du téléphone).
 - Améliorer l’appli et mesurer son fonctionnement (statistiques internes) : notre intérêt légitime.
 
 ## L’intelligence artificielle
 
-Pour reconnaître tes vêtements et composer tes looks, la photo d’un vêtement ou la liste de ta garde-robe est envoyée à l’IA Gemini de Google, via nos serveurs. Google agit comme sous-traitant : il ne réutilise pas ces données pour entraîner ses modèles. Ta clé de connexion et ton e-mail ne sont jamais envoyés à l’IA.
+Pour reconnaître tes vêtements et composer tes looks, la photo d’un vêtement, ou la liste de ta garde-robe avec tes goûts, la météo, le jour de la semaine et ton humeur, est envoyée à l’IA Gemini de Google, via nos serveurs. Tes préférences sensibles n’en font partie que si tu as donné ton accord. Google agit comme sous-traitant : il ne réutilise pas ces données pour entraîner ses modèles. Ton prénom, ta clé de connexion et ton e-mail ne sont jamais envoyés à l’IA.
 
 Les looks sont des suggestions : c’est toujours toi qui choisis ce que tu portes.
 

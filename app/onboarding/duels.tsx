@@ -1,14 +1,14 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, FadeInLeft, FadeInRight, ZoomIn } from 'react-native-reanimated';
 import { AppText } from '@/components/AppText';
+import { LOOK_RATIO, LookFan } from '@/components/LookFan';
 import { PressableScale } from '@/components/PressableScale';
 import { Button, IconButton, Screen, Sticker } from '@/components/ui';
 import { duelsFor, stylesFromDuels, type DuelLook } from '@/data/duels';
 import { STYLE_OPTIONS_BY_ID } from '@/data/questionnaire';
-import { mix, readableOn } from '@/lib/color';
 import { track } from '@/lib/analytics';
 import { scheduleMorningNotification } from '@/lib/notifications';
 import { useStore, type DuelChoice } from '@/state/AppStore';
@@ -16,28 +16,24 @@ import { useAuth } from '@/state/AuthStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, motion } from '@/theme/tokens';
 
-function LookCard({ look, onPress, side }: { look: DuelLook; onPress: () => void; side: 'a' | 'b' }) {
+/** Un look du duel : la tenue entière (photo jamais coupée), son nom et ses pièces. Même cadre pour tous. */
+function LookCard({ look, onPress, side, photoHeight }: { look: DuelLook; onPress: () => void; side: 'a' | 'b'; photoHeight: number }) {
   const { colors } = useTheme();
-  const tint = mix(colors.background, look.pieces[0]?.hex ?? colors.background, 0.22);
   const Enter = side === 'a' ? FadeInLeft : FadeInRight;
+  const photo = { height: photoHeight, width: photoHeight * LOOK_RATIO, borderRadius: 18 };
   return (
-    <Animated.View entering={Enter.duration(motion.slow).springify()} style={{ flex: 1 }}>
-      <PressableScale accessibilityRole="button" accessibilityLabel={`Je préfère : ${look.title}`} haptic="medium" pressedScale={0.94} onPress={onPress}
-        style={{ flex: 1, borderRadius: 24, backgroundColor: tint, padding: 12, gap: 10 }}>
+    <Animated.View entering={Enter.duration(motion.slow).springify()}>
+      <PressableScale accessibilityRole="button" accessibilityLabel={`Je préfère : ${look.title}`} haptic="medium" pressedScale={0.96} onPress={onPress}
+        style={{ flexDirection: side === 'a' ? 'row' : 'row-reverse', alignItems: 'center', gap: 14, padding: 6, borderRadius: 24, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.surfaceBorder }}>
         {look.image ? (
-          <Image source={look.image} style={{ flex: 1, borderRadius: 16 }} contentFit="cover" transition={250} />
+          <Image source={look.image} style={photo} contentFit="cover" transition={250} />
         ) : (
-          <View style={{ flex: 1, gap: 6 }}>
-            {look.pieces.map((p) => (
-              <View key={p.label} style={{ flex: 1, borderRadius: 14, backgroundColor: p.hex, justifyContent: 'flex-end', padding: 8 }}>
-                <View style={{ alignSelf: 'flex-start', backgroundColor: colors.surface, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 }}>
-                  <AppText variant="tiny" numberOfLines={1}>{p.label}</AppText>
-                </View>
-              </View>
-            ))}
-          </View>
+          <View style={[photo, { overflow: 'hidden' }]}>{look.pieces.map((p) => <View key={p.label} style={{ flex: 1, backgroundColor: p.hex }} />)}</View>
         )}
-        <AppText style={{ fontFamily: fonts.displayBold, fontSize: 16 }} color={readableOn(tint)} numberOfLines={1}>{look.title}</AppText>
+        <View style={{ flex: 1, gap: 8, paddingHorizontal: 4 }}>
+          <AppText style={{ fontFamily: fonts.display, fontSize: 21, lineHeight: 24 }}>{look.title}</AppText>
+          <View style={{ gap: 2 }}>{look.pieces.map((p) => <AppText key={p.label} variant="small" muted>{p.label}</AppText>)}</View>
+        </View>
       </PressableScale>
     </Animated.View>
   );
@@ -49,10 +45,19 @@ export default function DuelsScreen() {
   const { profile, setDuels, setAnswers, completeOnboarding } = useStore();
   const { userId } = useAuth();
   const duels = useMemo(() => duelsFor(profile.answers['wardrobe']?.[0]), [profile.answers]);
+  const { width, height } = useWindowDimensions();
+  const [area, setArea] = useState(0); // hauteur disponible pour les deux looks
   const [i, setI] = useState(0);
   const [choices, setChoices] = useState<DuelChoice[]>([]);
   const done = i >= duels.length;
   const styles = useMemo(() => (done ? stylesFromDuels(duels, choices) : []), [done, duels, choices]);
+
+  // Résultat : les looks choisis, celui qui porte le style principal d'abord.
+  const chosen = useMemo(() => choices.flatMap((c) => {
+    const d = duels.find((x) => x.id === c.duelId);
+    return d && c.picked !== 'none' ? [d[c.picked]] : [];
+  }).sort((a, b) => Number(b.styles.includes(styles[0])) - Number(a.styles.includes(styles[0]))), [choices, duels, styles]);
+  const photoHeight = Math.max(130, Math.min((area - 12) / 2 - 14, (width - 40) * 0.58 / LOOK_RATIO));
 
   const pick = (picked: DuelChoice['picked']) => {
     setChoices((c) => [...c, { duelId: duels[i].id, picked }]);
@@ -81,26 +86,30 @@ export default function DuelsScreen() {
   if (done) {
     return (
       <Screen edges={['top', 'bottom']}>
-        <View style={{ flex: 1, padding: 24, justifyContent: 'space-between' }}>
-          <View style={{ gap: 16 }}>
-            <View style={{ marginBottom: 8 }}><IconButton icon="chevronLeft" label="Revenir au dernier duel" onPress={back} /></View>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, padding: 24, paddingTop: 8, gap: 20, justifyContent: 'space-between' }}>
+          <View style={{ gap: 14 }}>
+            <View style={{ marginBottom: 4, marginLeft: -4 }}><IconButton icon="chevronLeft" label="Revenir au dernier duel" onPress={back} /></View>
             <AppText variant="eyebrow">Ton profil de style</AppText>
-            <AppText style={{ fontFamily: fonts.display, fontSize: 36, lineHeight: 39 }}>On a cerné ton style.</AppText>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 6 }}>
-              {(styles.length ? styles : ['minimal']).map((s, k) => (
+            <AppText style={{ fontFamily: fonts.display, fontSize: 36, lineHeight: 39 }}>{styles.length ? 'On a cerné ton style.' : 'Ton style reste à découvrir.'}</AppText>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+              {styles.map((s, k) => (
                 <Animated.View key={s} entering={ZoomIn.delay(150 + k * 120).springify()}>
                   <Sticker label={STYLE_OPTIONS_BY_ID[s]?.label ?? s} tone={k === 0 ? 'accent' : k === 1 ? 'highlight' : 'primary'} rotate={k % 2 ? 3 : -3} />
                 </Animated.View>
               ))}
             </View>
+            {styles.length ? null : <AppText muted style={{ fontSize: 16, lineHeight: 23 }}>Aucun de ces looks ne te ressemble ? Pas grave, tes vêtements en diront plus long.</AppText>}
+          </View>
+          <LookFan images={chosen.flatMap((l) => l.image ?? [])} width={width - 48} height={Math.max(180, Math.min(360, height - 430))} />
+          <View style={{ gap: 18 }}>
             <Animated.View entering={FadeInDown.delay(500)}>
               <AppText muted style={{ fontSize: 16, lineHeight: 23 }}>
-                Maintenant, photographie 10 à 15 de tes pièces préférées. Ton premier look arrive juste après.
+                {profile.onboarded ? 'Tes prochains looks suivront ces goûts.' : 'Maintenant, photographie 10 à 15 de tes pièces préférées. Ton premier look arrive juste après.'}
               </AppText>
             </Animated.View>
+            <Button label={profile.onboarded ? 'Enregistrer mon style' : 'Ajouter mes vêtements'} icon={profile.onboarded ? 'check' : 'camera'} onPress={finish} />
           </View>
-          <Button label="Ajouter mes vêtements" icon="camera" onPress={finish} />
-        </View>
+        </ScrollView>
       </Screen>
     );
   }
@@ -120,9 +129,13 @@ export default function DuelsScreen() {
           <AppText style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 33 }}>Lequel tu porterais ?</AppText>
         </View>
 
-        <View key={duel.id} style={{ flex: 1, flexDirection: 'row', gap: 12 }}>
-          <LookCard look={duel.a} side="a" onPress={() => pick('a')} />
-          <LookCard look={duel.b} side="b" onPress={() => pick('b')} />
+        <View style={{ flex: 1 }} onLayout={(e) => setArea(e.nativeEvent.layout.height)}>
+          {area ? (
+            <View key={duel.id} style={{ flex: 1, gap: 12, justifyContent: 'center' }}>
+              <LookCard look={duel.a} side="a" photoHeight={photoHeight} onPress={() => pick('a')} />
+              <LookCard look={duel.b} side="b" photoHeight={photoHeight} onPress={() => pick('b')} />
+            </View>
+          ) : null}
         </View>
 
         <PressableScale accessibilityRole="button" onPress={() => pick('none')} style={{ alignSelf: 'center', paddingVertical: 12, paddingHorizontal: 20 }}>

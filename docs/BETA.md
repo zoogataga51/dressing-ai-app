@@ -70,11 +70,11 @@ Test intermédiaire sans PC : `npx eas-cli update --channel preview`, puis QR co
   > et ton style.
   >
   > • Photographie tes pièces : l'appli reconnaît le type, la couleur, la coupe et la saison.
-  > • Réponds à quelques questions et départage des duels de looks : on cerne ton style en 3 minutes.
+  > • Réponds à quelques questions et départage des duels de looks : on cerne ton style en 2 minutes.
   > • Reçois tes looks au réveil, avec un conseil de styliste pour les porter.
   > • Choisis ton humeur : chic, décontracté, sportif, audacieux…
   > • L'appli évite de te proposer ce que tu as porté ces derniers jours et fait tourner toute ta garde-robe.
-  > • Tes préférences sont toujours respectées (couverture, voile, couleurs que tu évites).
+  > • Indique tes préférences (zones à couvrir, voile, couleurs que tu évites) : l'IA en tient compte pour composer tes looks.
   >
   > Essai gratuit de 7 jours, sans carte bancaire. Ensuite, Premium : 6,99 € par mois ou 39,99 € par an.
   > Abonnement renouvelé automatiquement, annulable à tout moment dans les réglages de ton compte Apple.

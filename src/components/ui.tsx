@@ -135,9 +135,9 @@ export function Row({ label, value, onPress, danger, right, last }: {
   const { colors } = useTheme();
   const content = (
     <>
-      <AppText color={danger ? colors.danger : colors.text} style={{ fontSize: 14, fontFamily: danger ? fonts.bodySemi : fonts.body }}>{label}</AppText>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        {value ? <AppText variant="smallStrong" style={{ fontSize: 14 }}>{value}</AppText> : null}
+      <AppText color={danger ? colors.danger : colors.text} style={{ fontSize: 14, fontFamily: danger ? fonts.bodySemi : fonts.body, flexShrink: 1 }}>{label}</AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 }}>
+        {value ? <AppText variant="smallStrong" style={{ fontSize: 14, flexShrink: 1, textAlign: 'right' }}>{value}</AppText> : null}
         {right}
         {onPress && !right && !danger ? <Icon name="chevronRight" size={14} color={colors.textSubtle} strokeWidth={2} /> : null}
       </View>
@@ -155,5 +155,5 @@ const styles = StyleSheet.create({
   chip: { height: 40, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, justifyContent: 'center' },
   sticker: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, alignSelf: 'flex-start' },
   card: { borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden' },
-  row: { minHeight: 52, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  row: { minHeight: 52, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
 });

@@ -17,6 +17,7 @@ import { missingForFirstLook, missingSentence } from '@/lib/firstLook';
 import { track } from '@/lib/analytics';
 import { supabase } from '@/lib/supabase';
 import { localDate } from '@/lib/date';
+import { CoverageConsentSheet } from '@/components/CoverageConsentSheet';
 import { generateOutfits, prefsFromAnswers } from '@/lib/outfitEngine';
 import { getTodayWeather, type WeatherResult } from '@/lib/weather';
 import { useStore } from '@/state/AppStore';
@@ -379,6 +380,7 @@ export default function TodayScreen() {
           ) : null}
         </View>
       )}
+      <CoverageConsentSheet />
     </Screen>
   );
 }

@@ -26,8 +26,9 @@ modifier ce fichier.
 
 1. `onboarding/index` : accueil → `onboarding/connexion` (e-mail + code à 6 chiffres, ou lien de l'e-mail),
    « J'ai déjà un compte », ou « Mode démo » (garde-robe d'exemple, rien n'est envoyé)
-2. `onboarding/questionnaire` : une question par écran (`src/data/questionnaire.ts`)
-3. `onboarding/duels` : 10 duels de looks → styles préférés (`src/data/duels.ts`)
+2. `onboarding/questionnaire` : 8 questions, une par écran (`src/data/questionnaire.ts`) ; 6 autres, facultatives, dans le Profil.
+   Couverture et voile : réponses sensibles, inutilisées sans accord explicite (`src/lib/coverage.ts` + contrôle serveur)
+3. `onboarding/duels` : 6 duels de looks → styles préférés (`src/data/duels.ts`)
 4. `ajout?onboarding=1` : 10 premières pièces, puis premier look
 5. Onglets
 
