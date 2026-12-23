@@ -17,6 +17,7 @@ import { localDate } from '@/lib/date';
 import { enqueue, flush, pullAll, type Op } from '@/lib/sync';
 import type { Garment, HistoryEntry, Mood, Outfit } from '@/types';
 import { useAuth } from './AuthStore';
+import { clearDrafts, useDraftsLoader } from './drafts';
 
 export type StyleAnswers = Record<string, string[]>; // id de question → ids des réponses
 export type DuelChoice = { duelId: string; picked: 'a' | 'b' | 'none' };
@@ -86,8 +87,15 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     try {
       const sent = await flush(uid); // d'abord nos changements en attente…
       if (!sent) return;              // …sinon on garderait des données plus anciennes que les nôtres
+      const known = new Set(stateRef.current.wardrobe.map((g) => g.id));
       const remote = await pullAll(uid);
-      setState((s) => ({ profile: { ...s.profile, ...remote.profile }, wardrobe: remote.wardrobe, history: remote.history }));
+      const received = new Set(remote.wardrobe.map((g) => g.id));
+      setState((s) => ({
+        profile: { ...s.profile, ...remote.profile },
+        // Une pièce validée pendant ce rechargement n'est pas encore dans la réponse : on la garde.
+        wardrobe: [...s.wardrobe.filter((g) => !known.has(g.id) && !received.has(g.id)), ...remote.wardrobe],
+        history: remote.history,
+      }));
     } catch {
       // Hors ligne : on garde la copie du téléphone.
     } finally {
@@ -121,6 +129,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     if (loadedKey === key) AsyncStorage.setItem(key, JSON.stringify(state)).catch(() => {});
   }, [state, key, loadedKey]);
 
+  useDraftsLoader(booted && auth.ready && loadedKey === key, userId, syncedUserId, state.wardrobe);
+
   const send = useCallback((op: Op) => { if (userId) enqueue(userId, op).catch(() => {}); }, [userId]);
 
   const patchProfile = useCallback((patch: Partial<Profile>) => {
@@ -153,7 +163,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       }
     },
     addGarment: (g) => {
-      setState((s) => ({ ...s, wardrobe: [g, ...s.wardrobe] }));
+      setState((s) => ({ ...s, wardrobe: [g, ...s.wardrobe.filter((x) => x.id !== g.id)] }));
       send({ t: 'garment', garment: g });
     },
     updateGarment: (id, patch) => {
@@ -191,6 +201,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     refresh: async () => { if (userId) await pull(userId); },
     resetAll: async () => {
       await AsyncStorage.removeItem(key).catch(() => {});
+      await clearDrafts();
       setState(userId ? accountState : demoState);
     },
   }), [state, booted, auth.ready, syncedUserId, patchProfile, send, userId, pull, key]);

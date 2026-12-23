@@ -79,7 +79,7 @@ export function IconButton({ icon, onPress, label, filled, disabled }: { icon: I
 }
 
 /** Pastille sélectionnable (humeur, catégorie…). La couleur glisse en douceur. */
-export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+export function Chip({ label, selected, onPress, swatch }: { label: string; selected: boolean; onPress: () => void; /** Pastille de couleur devant le texte. */ swatch?: string }) {
   const { colors } = useTheme();
   const anim = useAnimatedStyle(() => ({
     backgroundColor: withTiming(selected ? colors.inverse : colors.surface, { duration: motion.base }),
@@ -88,6 +88,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
   return (
     <PressableScale accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} haptic="select">
       <Animated.View style={[styles.chip, anim]}>
+        {swatch ? <View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 1, borderColor: colors.chipBorder, backgroundColor: swatch }} /> : null}
         <AppText variant="smallStrong" color={selected ? colors.onInverse : colors.text} style={{ fontSize: 14 }}>{label}</AppText>
       </Animated.View>
     </PressableScale>
@@ -152,7 +153,7 @@ export function Row({ label, value, onPress, danger, right, last }: {
 const styles = StyleSheet.create({
   button: { height: 56, borderRadius: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, paddingHorizontal: space.xl },
   iconButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  chip: { height: 40, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, justifyContent: 'center' },
+  chip: { height: 40, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm },
   sticker: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, alignSelf: 'flex-start' },
   card: { borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden' },
   row: { minHeight: 52, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },

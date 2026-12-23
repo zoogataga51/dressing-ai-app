@@ -278,3 +278,9 @@ envoyé à l'IA (voile coché là seulement = ignoré) ; couverture demandée à
 utilisé ni envoyé sans accord explicite (`answers.coverageConsent`, src/lib/coverage.ts + serveur). Jour de la semaine envoyé à l'IA. Duels « Les deux » :
 w4 m4 w5 m7 w8 m10 et calcul des styles plus juste (scripts/check-signup.mjs). generate-outfits v9 et morning-looks v8 déployées, réponses réelles
 inchangées (empreintes identiques). Proposition écrite, non codée : docs/CONTROLE-COUVERTURE.md. À redéposer sur OVH : site/cgu.html, site/confidentialite.html.
+
+## 2026-12-23 — [cloud] Lot 4 validé sur iPhone. Lot 3, commit 1 : ajout de plusieurs photos
+Jusqu'à 10 photos d'un coup, trois analyses à la fois, réessai photo par photo, reprise après fermeture (`src/state/drafts.ts`). Manches, longueur,
+décolleté, transparence dans la même analyse (migration 0009 appliquée, analyze-garment v3 déployée). Mesuré sur 10 photos d'essai : 14 s, 0,89 centime.
+Décisions : « Jambes couvertes » = cheville par défaut, option « mollet » ; contrôle des looks pas encore codé ; anciens vêtements (12, dont 10
+concernés, 0,9 centime) pas analysés sans accord du fondateur. Ses fiches sont inchangées (empreintes identiques).

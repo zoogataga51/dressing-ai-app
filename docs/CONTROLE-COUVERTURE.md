@@ -1,4 +1,4 @@
-# Contrôler vraiment la couverture (proposition, rien n'est codé)
+# Contrôler vraiment la couverture (étape 1 faite le 23 décembre, contrôle des looks pas encore codé)
 
 À faire avant la bêta. Aujourd'hui, l'IA reçoit les préférences comme consigne, mais rien ne vérifie le look qu'elle
 renvoie : la fiche d'un vêtement ne dit ni la longueur des manches, ni la longueur du bas, ni la forme du col.
@@ -28,7 +28,7 @@ Les autres vêtements se complètent quand on ouvre leur fiche. Rien de ce que l
 | Préférence | Le look est accepté si |
 |---|---|
 | Épaules couvertes | au moins une pièce du haut a des manches courtes ou plus longues, et n'est pas transparente |
-| Jambes couvertes | le bas ou la robe descend à la cheville (ou au mollet, voir la question ci-dessous) |
+| Jambes couvertes | le bas ou la robe descend à la cheville (ou au mollet si la personne a choisi cette option) |
 | Pas de décolleté | la pièce du haut est montante ou ras du cou, ou portée sur une pièce qui l'est |
 | Tenues amples | aucune pièce visible n'est ajustée |
 | Je porte le voile | un voile de la garde-robe est dans le look |
@@ -51,6 +51,10 @@ Les autres vêtements se complètent quand on ouvre leur fiche. Rien de ce que l
 
 Coût : quelques mots de plus par photo analysée, et une seconde composition de temps en temps (environ 0,1 centime).
 
-## À décider par le fondateur
+## Décidé par le fondateur (23 décembre 2026)
 
-« Jambes couvertes » : jusqu'à la cheville, ou le mollet suffit ? Proposition : cheville par défaut, avec une option « le mollet me va ».
+- « Jambes couvertes » veut dire **jusqu'à la cheville** par défaut, avec une option « mollet ».
+- Les anciens vêtements ne sont **pas analysés sans son accord**. Il y en a 12, tous avec photo, dont 10 concernés (4 hauts,
+  3 bas, 3 vestes ; les 2 paires de chaussures n'ont pas ces informations). Coût estimé : 0,9 centime, une seule fois.
+- L'étape 1 est faite : champs de la fiche, remplis dans la même analyse, corrigeables, « Je ne sais pas » possible.
+  Les étapes 2 et 3 attendent son accord.

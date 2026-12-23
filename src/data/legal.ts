@@ -28,7 +28,7 @@ export const PRIVACY: LegalDoc = {
     { title: 'Ce qu’on collecte', body: [
       '- Ton compte : ton adresse e-mail (pour la connexion par code).',
       '- Ton profil de style : prénom, ville, réponses au questionnaire (à l’inscription et dans le Profil) et choix des duels de looks.',
-      '- Ta garde-robe : les photos de tes vêtements et leur description (type, couleur, coupe, matière, saison).',
+      '- Ta garde-robe : les photos de tes vêtements et leur description (type, couleur, coupe, matière, saison, manches, longueur, décolleté, transparence).',
       '- Ton utilisation : looks proposés, portés ou refusés, humeur choisie, et des statistiques d’usage (ouverture de l’appli, étapes de l’inscription).',
       '- Ton abonnement : son statut et sa date de fin. Le paiement lui-même est géré par Apple ou Google : on ne voit jamais ta carte bancaire.',
     ] },

@@ -2,10 +2,9 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert, ScrollView, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { AppText } from '@/components/AppText';
-import { ChipRow } from '@/components/ChipRow';
+import { GarmentFields } from '@/components/GarmentFields';
 import { GarmentTile } from '@/components/GarmentTile';
-import { Button, Chip, IconButton, Screen, Sticker } from '@/components/ui';
-import { CATEGORY_OPTIONS, COLOR_OPTIONS, FIT_OPTIONS, PATTERN_OPTIONS, SEASON_OPTIONS } from '@/data/garmentOptions';
+import { Button, IconButton, Screen, Sticker } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { useStore } from '@/state/AppStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -71,38 +70,10 @@ export default function GarmentScreen() {
           </View>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.delay(160).duration(motion.slow)} style={{ gap: 16 }}>
-          <ChipRow label="Type">
-            {CATEGORY_OPTIONS.map((c) => <Chip key={c.id} label={c.label} selected={g.category === c.id} onPress={() => set({ category: c.id })} />)}
-          </ChipRow>
-          <ChipRow label="Couleur">
-            {COLOR_OPTIONS.map((c) => (
-              <Chip key={c.name} label={c.name} selected={g.colorName === c.name}
-                onPress={() => set({ colorName: c.name, colorHex: c.hex, label: `${g.subtype} ${c.name.toLowerCase()}` })} />
-            ))}
-          </ChipRow>
-          <ChipRow label="Coupe">
-            {FIT_OPTIONS.map((f) => <Chip key={f.id} label={f.label} selected={g.fit === f.id} onPress={() => set({ fit: f.id })} />)}
-          </ChipRow>
-          <ChipRow label="Motif">
-            {PATTERN_OPTIONS.map((p) => <Chip key={p} label={p} selected={(g.pattern ?? 'Uni') === p} onPress={() => set({ pattern: p })} />)}
-          </ChipRow>
-          <ChipRow label="Saisons">
-            {SEASON_OPTIONS.map((s) => (
-              <Chip key={s.id} label={s.label} selected={g.seasons.includes(s.id)}
-                onPress={() => set({ seasons: g.seasons.includes(s.id) ? g.seasons.filter((x) => x !== s.id) : [...g.seasons, s.id] })} />
-            ))}
-          </ChipRow>
-          <ChipRow label="Style">
-            {([1, 2, 3] as const).map((f) => (
-              <Chip key={f} label={['Décontracté', 'Entre les deux', 'Habillé'][f - 1]} selected={g.formality === f} onPress={() => set({ formality: f })} />
-            ))}
-          </ChipRow>
-          <ChipRow label="Chaleur">
-            {([1, 2, 3] as const).map((w) => (
-              <Chip key={w} label={['Léger', 'Mi-saison', 'Chaud'][w - 1]} selected={g.warmth === w} onPress={() => set({ warmth: w })} />
-            ))}
-          </ChipRow>
+        <Animated.View entering={FadeInDown.delay(160).duration(motion.slow)} style={{ gap: 10 }}>
+          <AppText variant="eyebrow">Touche pour corriger</AppText>
+          <GarmentFields value={{ ...g, pattern: g.pattern ?? 'Uni' }} extra={['formality', 'warmth']}
+            onChange={(patch) => set(patch.colorName ? { ...patch, label: `${g.subtype} ${patch.colorName.toLowerCase()}` } : patch)} />
         </Animated.View>
 
         <Button label="Retirer de ma garde-robe" kind="ghost" onPress={remove} style={{ borderWidth: 1, borderColor: colors.chipBorder }} />

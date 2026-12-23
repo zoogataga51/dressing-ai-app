@@ -27,7 +27,8 @@ type ProfileRow = {
 type GarmentRow = {
   id: string; user_id: string; category: Garment['category']; subtype: string; label: string; color_name: string; color_hex: string;
   fit: Garment['fit']; material: string | null; seasons: string[]; warmth: number; formality: number;
-  pattern?: string | null; photo_path?: string | null; cutout_path?: string | null; archived?: boolean; created_at?: string;
+  pattern?: string | null; photo_path?: string | null; cutout_path?: string | null;
+  sleeves?: Garment['sleeves'] | null; length?: Garment['length'] | null; neckline?: Garment['neckline'] | null; sheer?: Garment['sheer'] | null; archived?: boolean; created_at?: string;
 };
 
 type OutfitRow = {
@@ -78,6 +79,11 @@ function garmentToRow(g: Garment, userId: string): GarmentRow {
     // Chemins des photos envoyés seulement s'ils sont connus : une modification ne doit jamais les effacer.
     ...(g.photoPath ? { photo_path: g.photoPath } : {}),
     ...(g.cutoutPath ? { cutout_path: g.cutoutPath } : {}),
+    // Même règle pour les détails : pas renseigné ici ne veut pas dire « à effacer ».
+    ...(g.sleeves ? { sleeves: g.sleeves } : {}),
+    ...(g.length ? { length: g.length } : {}),
+    ...(g.neckline ? { neckline: g.neckline } : {}),
+    ...(g.sheer ? { sheer: g.sheer } : {}),
   };
 }
 
@@ -86,6 +92,7 @@ function rowToGarment(r: GarmentRow): Garment {
     id: r.id, category: r.category, subtype: r.subtype, label: r.label, colorName: r.color_name, colorHex: r.color_hex,
     fit: r.fit, material: r.material ?? '', pattern: r.pattern ?? undefined, seasons: r.seasons as Season[], warmth: r.warmth as Garment['warmth'],
     formality: r.formality as Garment['formality'], photoPath: r.photo_path ?? undefined, cutoutPath: r.cutout_path ?? undefined,
+    sleeves: r.sleeves ?? undefined, length: r.length ?? undefined, neckline: r.neckline ?? undefined, sheer: r.sheer ?? undefined,
     wearCount: 0,
   };
 }
@@ -195,6 +202,11 @@ export async function uploadPhoto(userId: string, garmentId: string, localUri: s
   const { error } = await supabase.storage.from(BUCKET).upload(path, bytes, { contentType: 'image/jpeg', upsert: true });
   if (error) throw error;
   return path;
+}
+
+/** Efface du bucket la photo d'une pièce finalement pas ajoutée. */
+export async function deletePhoto(path: string): Promise<void> {
+  await supabase?.storage.from(BUCKET).remove([path]).catch(() => {});
 }
 
 const isLocalFile = (uri?: string) => !!uri && (uri.startsWith('file:') || uri.startsWith('ph:') || uri.startsWith('content:'));

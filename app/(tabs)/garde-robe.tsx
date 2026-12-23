@@ -9,6 +9,7 @@ import { PressableScale } from '@/components/PressableScale';
 import { Chip, IconButton, Screen } from '@/components/ui';
 import { missingForFirstLook, missingSentence } from '@/lib/firstLook';
 import { useStore } from '@/state/AppStore';
+import { isPending, useDrafts } from '@/state/drafts';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, motion, space } from '@/theme/tokens';
 import { CATEGORY_LABELS, type Category } from '@/types';
@@ -27,6 +28,8 @@ export default function WardrobeScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { wardrobe } = useStore();
+  const { drafts } = useDrafts();
+  const analyzing = drafts.some(isPending);
   const { width } = useWindowDimensions();
   const [filter, setFilter] = useState<Category | 'all'>('all');
   const [searching, setSearching] = useState(false);
@@ -57,7 +60,15 @@ export default function WardrobeScreen() {
                 paddingHorizontal: 14, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text }} />
           </Animated.View>
         ) : null}
-        {!searching && missingForFirstLook(wardrobe).length ? (
+        {!searching && drafts.length ? (
+          <PressableScale accessibilityRole="button" onPress={() => router.push('/ajout')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.inverse, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 }}>
+            <Icon name="camera" size={20} color={colors.onInverse} />
+            <AppText variant="smallStrong" color={colors.onInverse} style={{ flex: 1 }}>
+              {drafts.length > 1 ? `${drafts.length} pièces t’attendent` : 'Une pièce t’attend'} : {analyzing ? 'analyse en cours…' : 'termine l’ajout.'}
+            </AppText>
+            <Icon name="chevronRight" size={18} color={colors.onInverse} />
+          </PressableScale>
+        ) : !searching && missingForFirstLook(wardrobe).length ? (
           <PressableScale onPress={() => router.push('/ajout')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.inverse, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 }}>
             <Icon name="camera" size={20} color={colors.onInverse} />
             <AppText variant="smallStrong" color={colors.onInverse} style={{ flex: 1 }}>

@@ -15,6 +15,12 @@ export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 export type Fit = 'slim' | 'regular' | 'loose' | 'oversize';
 export type Warmth = 1 | 2 | 3; // 1 léger, 2 moyen, 3 chaud
 
+/** « unknown » = la personne a répondu « Je ne sais pas ». Absent = pas encore renseigné. */
+export type Sleeves = 'none' | 'short' | 'mid' | 'long' | 'unknown';
+export type Length = 'above_knee' | 'knee' | 'calf' | 'ankle' | 'unknown';
+export type Neckline = 'high' | 'crew' | 'light' | 'deep' | 'unknown';
+export type Sheer = 'no' | 'yes' | 'unknown';
+
 export type Garment = {
   id: string;
   category: Category;
@@ -28,6 +34,10 @@ export type Garment = {
   seasons: Season[];
   warmth: Warmth;
   formality: 1 | 2 | 3; // 1 décontracté → 3 habillé
+  sleeves?: Sleeves;
+  length?: Length;
+  neckline?: Neckline;
+  sheer?: Sheer; // tissu transparent
   imageUrl?: string; // photo à afficher (lien temporaire Supabase Storage, ou fichier local)
   photoPath?: string; // chemin de la photo d'origine dans le bucket « garments »
   cutoutPath?: string; // chemin de la photo détourée dans le bucket

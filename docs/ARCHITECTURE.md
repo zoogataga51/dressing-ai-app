@@ -94,6 +94,13 @@ photos personnelles = RGPD), puis retester Flash, plus fin sur le style.
 
 ## Photos et détourage
 
+**Ajout de plusieurs photos** (`src/state/drafts.ts`, écran `app/ajout.tsx`) : jusqu'à 10 photos, une pièce par photo. Chaque photo est
+allégée, copiée dans un dossier durable du téléphone (`src/lib/draftPhotos.ts`), envoyée puis analysée, trois à la fois. Chaque étape est
+enregistrée : une photo ratée se réessaie seule (sans renvoyer la photo), et l'ajout reprend si l'appli est fermée. La fiche
+(`src/components/GarmentFields.tsx`) est la même à l'ajout et dans la garde-robe. Manches, longueur, décolleté et transparence sont remplis
+dans la même analyse : vide = pas renseigné (jamais deviné), « unknown » = la personne a répondu « Je ne sais pas ».
+Coût mesuré : 0,89 centime pour 10 photos.
+
 `analyze-garment` : la photo part dans le bucket privé, puis Gemini 3.5 Flash-Lite renvoie type, couleur (liste
 fixe + teinte réelle), coupe, matière, motif, saisons, chaleur, formalité. L'utilisateur valide ou corrige.
 
