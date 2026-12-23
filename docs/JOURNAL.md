@@ -266,3 +266,9 @@ Lot 1 validé par le fondateur sur iPhone (tests 1 à 4 ; test 5, grand texte, p
 Nouveau paquet expo-image-manipulator (inclus dans Expo Go) : photo gardée entière puis allégée. Avant/après : docs/audit/lot2.
 Décisions : ordre ensuite lot 4, 3, 5. Lot 4 : garder les questions les plus utiles aux looks, les autres facultatives dans le Profil,
 liste à montrer AVANT de coder. Lot 3 : commencer par l'ajout de plusieurs photos d'un coup.
+
+## 2026-12-23 — [cloud] Lot 4 : liste des questions proposée (rien codé, accord du fondateur attendu)
+Garder 8 : prénom, rayon, ville, code vestimentaire, couverture, couleurs évitées, imprimés, coupes. Profil (facultatif) 6 : semaine,
+temps le matin, image, couleurs aimées, audace, mise en valeur. Supprimer 6 : taille, chaussures, accessoires, bonne humeur, confiance, flemme.
+Duels 10 → 6 : femme w1 w2 w4 w5 w6 w8, homme m1 m4 m6 m7 m8 m10 (les 10 styles restent couverts). Constats : « accessoires » n'est jamais
+envoyé à l'IA (voile coché là seulement = ignoré) ; couverture demandée à l'IA mais pas contrôlée ensuite. Lot 2 : test iPhone en cours.
