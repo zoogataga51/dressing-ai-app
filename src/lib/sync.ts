@@ -151,7 +151,8 @@ export type Op =
   | { t: 'garment'; garment: Garment }
   | { t: 'garmentDelete'; id: string }
   | { t: 'duels'; duels: DuelChoice[] }
-  | { t: 'worn'; entry: HistoryEntry; rowId: string };
+  | { t: 'worn'; entry: HistoryEntry; rowId: string }
+  | { t: 'unworn'; date: string };
 
 type QueuedOp = Op & { tries: number; qid: string };
 
@@ -166,6 +167,7 @@ function opKey(op: Op): string {
     case 'garment': return `garment:${op.garment.id}`;
     case 'garmentDelete': return `garment:${op.id}`;
     case 'worn': return `worn:${op.entry.date}`;
+    case 'unworn': return `worn:${op.date}`;
   }
 }
 
@@ -227,11 +229,14 @@ async function run(userId: string, op: Op): Promise<void> {
         check(await sb.from('duel_choices').insert(op.duels.map((c) => ({ user_id: userId, duel_id: c.duelId, picked: c.picked }))));
       }
       return;
-    case 'worn': {
-      const e = op.entry;
+    case 'worn':
+    case 'unworn': {
+      const date = op.t === 'worn' ? op.entry.date : op.date;
       // Un seul look porté par jour : on remet les autres looks IA du jour en « proposé », on retire l'ancien look « règles ».
-      check(await sb.from('outfits').update({ status: 'proposed' }).eq('for_date', e.date).eq('status', 'worn').eq('source', 'ai'));
-      check(await sb.from('outfits').delete().eq('for_date', e.date).eq('status', 'worn').eq('source', 'rules'));
+      check(await sb.from('outfits').update({ status: 'proposed' }).eq('for_date', date).eq('status', 'worn').eq('source', 'ai'));
+      check(await sb.from('outfits').delete().eq('for_date', date).eq('status', 'worn').eq('source', 'rules'));
+      if (op.t === 'unworn') return; // « Annuler » : plus aucun look porté ce jour-là
+      const e = op.entry;
       if (e.outfit.source === 'ai' && isUuid(e.outfit.id)) {
         check(await sb.from('outfits').update({ status: 'worn' }).eq('id', e.outfit.id));
         return;

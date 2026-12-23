@@ -1,6 +1,7 @@
 # Audit visuel et UX — 22 décembre 2026
 
-**Statut : lot 1 corrigé le 22 décembre 2026 (les 2 bloquants compris). Lots 2 à 5 : en attente de l'accord du fondateur.**
+**Statut : lot 1 corrigé le 22 décembre 2026 (les 2 bloquants compris) et validé sur iPhone. Lot 2 corrigé le 23 décembre 2026, à tester sur iPhone.
+Ordre décidé ensuite par le fondateur : lot 4, puis 3, puis 5. En attente de son accord avant chaque lot.**
 
 | Lot 1 | Ce qui a changé | Avant / après |
 |---|---|---|
@@ -11,6 +12,17 @@
 | C7 | Le message « code incorrect » est au-dessus des cases et toujours visible. | [image](audit/lot1/3-textes-lisibles.jpg) |
 | C8 | IA en panne : message clair, bouton « Réessayer », rien de coché d'avance ; type, couleur et saison obligatoires. | [image](audit/lot1/4-ajout-ia-en-panne.jpg) |
 | C21 | Conditions d'utilisation corrigées : inscription sans e-mail, bêta gratuite. | — |
+
+| Lot 2 | Ce qui a changé | Avant / après |
+|---|---|---|
+| A1 | Photos entières, toutes en hauteur (3:4), nom sous la photo. Plus d'écran de recadrage carré à l'ajout. Les anciennes photos carrées sont complétées par des bords flous. | [image](audit/lot2/02-photos-entieres.jpg) |
+| A3 | Une mise en page par nombre de pièces (2 à 6), sans case vide ni grand vide en bas. | [image](audit/lot2/01-look-du-jour.jpg) |
+| B4 | « IA libre » devient « Surprends-moi » ; aucune étiquette sur le look quand aucune humeur n'est choisie. Historique : « au choix du styliste ». | [image](audit/lot2/01-look-du-jour.jpg) |
+| B7 | Sans look (vide, chargement, tout refusé) : plus de « Glisse pour changer », de flèches ni de bouton gris. | [image](audit/lot2/04-sans-look.jpg) |
+| C2 | Carte plus compacte ; « Je porte ce look » et « Pas pour moi » toujours visibles en bas, aux 3 tailles. | [image](audit/lot2/01-look-du-jour.jpg) |
+| C3 | « Annuler » pendant 6 secondes après les deux boutons (téléphone et base remis comme avant) ; flèche retour dans les duels. | [image](audit/lot2/03-annuler.jpg) |
+| C4 | Flèche grisée au premier et au dernier look. | [image](audit/lot2/01-look-du-jour.jpg) |
+| C17 | Bandeau « C'est noté » : marges correctes, hauteur adaptée au texte. | [image](audit/lot2/03-annuler.jpg) |
 
 Les tableaux ci-dessous décrivent l'appli **avant** correction.
 
@@ -130,8 +142,9 @@ l'abonnement, bords de papier sur certaines photos fictives.
 
 1. **Lot 1, confiance** : B1, C1, C5, C6, C7, C8, C21.
 2. **Lot 2, écran du jour** : A1, A3, B4, B7, C2, C3, C4, C17.
-3. **Lot 3, ajout, garde-robe et historique** : A6, B3, B8, B9, B10, C9, C10, C11, C14, C15.
-4. **Lot 4, inscription** : A4, A5, B2, B5, B6, C12, C13, A11.
+3. **Lot 3, ajout, garde-robe et historique** : A6, B3, B8, B9, B10, C9, C10, C11, C14, C15. Commencer par l'ajout de plusieurs photos d'un coup.
+4. **Lot 4, inscription** : A4, A5, B2, B5, B6, C12, C13, A11. Décision du 23 décembre : garder les questions qui influencent le plus
+   les looks, mettre les autres, facultatives, dans le Profil ; montrer la liste au fondateur **avant de coder**.
 5. **Lot 5, finitions** : A7, A8, A9, A10, C16, C18, C19, C20.
 6. **À part** : A2, le détourage des photos. Déjà décidé (docs/ARCHITECTURE.md) : sur le téléphone, gratuit, mais
    impossible dans Expo Go ; il attend la vraie version installée, donc le compte Apple Developer.

@@ -1,0 +1,40 @@
+// Lot 2 : looks et photos
+const {O,wait,D,PH}=require('./lib');const {F,H,rows,LF,LH,LLONG,LONG,hist,prof,id,day}=D;
+const go=async(p,u='/',ms=2500)=>{await p.goto(O+u,{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(ms);};
+const tap=async(p,t,ms=700,e=false)=>{await p.getByText(t,{exact:e}).last().click();await wait(ms);};
+const lab=async(p,l,ms=900)=>{await p.getByLabel(l,{exact:true}).last().click();await wait(ms);};
+const bas=async(p)=>{await p.evaluate(()=>document.querySelectorAll('div').forEach(e=>{const o=getComputedStyle(e).overflowY,r=e.getBoundingClientRect();if((o==='auto'||o==='scroll')&&r.width>200&&r.right>0&&r.left<innerWidth)e.scrollTop=1e6;}));await wait(500);};
+const A={prof:prof(),rows:rows(F),looks:LF,hist:hist(LF)};
+const M={prof:prof({first_name:'Yanis',city:'Lille',answers:{wardrobe:['men'],styles:['street']}}),rows:rows(H),looks:LH,hist:hist(LH),city:'Lille'};
+const g=(k)=>id(F.findIndex(x=>x.k===k)+1); const lk=(n,name,ks)=>({...LF[0],id:`cccccccc-0000-4000-8000-0000000001${n}0`,name,garment_ids:ks.map(g)});
+const FORMES=[lk(2,'Deux pièces',['robesatin','ballerines']),lk(3,'Trois pièces',['g7','g2','g5']),lk(6,'Six pièces',['colroule','jupeplissee','g3','bottines','sac','echarpe'])];
+// Trace des écritures envoyées à la base simulée
+const espion=(p)=>{const w=[];p.on('request',r=>{const u=new URL(r.url());if(u.pathname.endsWith('/outfits')&&['PATCH','POST','DELETE'].includes(r.method()))w.push(r.method()+' '+decodeURIComponent(u.search).replace(/[0-9a-f]{8}-0000-4000-8000-0*/g,'#')+' '+(r.postData()||'').slice(0,60));});return w;};
+const L=[];const s=(i,o,f)=>L.push([i,o,f]);
+s('L2-looks',A,async(p,c)=>{await go(p);await c('a-5pieces');await lab(p,'Look suivant');await c('b-4pieces');await lab(p,'Look suivant');await c('c-dernier');console.log('flèche suivante grisée au dernier :',await p.getByLabel('Look suivant').isDisabled(),'| précédente active :',await p.getByLabel('Look précédent').isEnabled());await bas(p);await c('d-bas');});
+s('L2-homme',M,async(p,c)=>{await go(p);await c('a');await lab(p,'Look suivant');await c('b');await tap(p,'Chic',2500,true);await c('c-humeur');});
+s('L2-formes',{...A,looks:FORMES},async(p,c)=>{await go(p);await c('a-2');await lab(p,'Look suivant');await c('b-3');await lab(p,'Look suivant');await c('c-6');});
+s('L2-unlook',{...A,looks:[LF[1]]},async(p,c)=>{await go(p);await c();});
+s('L2-porte',A,async(p,c)=>{await go(p);const w=espion(p);await lab(p,'Look suivant');await tap(p,'Je porte ce look',900);await c('a-annuler');await tap(p,'Annuler',1200);await c('b-annule');console.log('porté puis annulé →',JSON.stringify(w));await tap(p,'Je porte ce look',7000);await c('c-apres-6s');console.log('Annuler encore visible après 6 s :',await p.getByText('Annuler').count());await go(p,'/historique');await c('d-historique');});
+s('L2-porte-regles',{...A,looks:null},async(p,c)=>{await go(p);const w=espion(p);await tap(p,'Je porte ce look',900);await tap(p,'Annuler',1200);console.log('look sans IA, porté puis annulé →',JSON.stringify(w));await go(p,'/historique');await c('historique-propre');});
+s('L2-porte-vite',{...A,rows:rows(F).map((r,i)=>i===2?{...r}:r)},async(p,c)=>{await go(p);const lu=()=>p.evaluate(()=>{const k=Object.keys(localStorage).find(k=>/^dressing-ai:state:a/.test(k));const v=JSON.parse(localStorage.getItem(k));return JSON.stringify([v.history.map(h=>h.date+h.outfit.name),v.wardrobe.map(g=>[g.id,g.wearCount,g.lastWornAt])]);});await wait(600);const a=await lu();await tap(p,'Je porte ce look',900);const b=await lu();await tap(p,'Annuler',1200);const d=await lu();console.log('état local : change en portant',a!==b,'| identique après annulation',a===d);});
+s('L2-refus',A,async(p,c)=>{await go(p);const w=espion(p);await lab(p,'Look suivant');await tap(p,'Pas pour moi',900);await c('a-annuler');await tap(p,'Annuler',1500);await c('b-revenu');console.log('refusé puis annulé →',JSON.stringify(w));for(let i=0;i<3;i++)await tap(p,'Pas pour moi',700);await c('c-tout-refuse');await tap(p,'Annuler',1500);await c('d-dernier-revenu');});
+s('L2-refus-apres',A,async(p,c)=>{await go(p);for(let i=0;i<3;i++)await tap(p,'Pas pour moi',600);await wait(6500);await c();});
+s('L2-vide',{prof:prof(),rows:[]},async(p,c)=>{await go(p);await c();});
+s('L2-charge',{...A,aiMs:9000},async(p,c)=>{await go(p);await c();});
+s('L2-long',{...A,prof:prof({first_name:'Marie-Charlotte',city:'Saint-Quentin-en-Yvelines'}),city:'Saint-Quentin-en-Yvelines',looks:LLONG,rows:rows(F).map((r,i)=>[2,8,13].includes(i)?{...r,label:LONG[i%4]}:r)},async(p,c)=>{await go(p);await c('a');await tap(p,'Je porte ce look',900);await c('b-porte');});
+s('L2-grand',{...A,fs:1.35},async(p,c)=>{await go(p);await c('a');await tap(p,'Pas pour moi',900);await c('b-refus');await tap(p,'Je porte ce look',900);await c('c-porte');});
+s('L2-sombre',{...A,dark:1,extra:{'dressing-ai:theme-mode':'dark'}},async(p,c)=>{await go(p);await c('a');await tap(p,'Je porte ce look',900);await c('b-porte');await go(p,'/vetement/'+id(11));await c('c-fiche');});
+s('L2-anonyme',{...A,anon:true},async(p,c)=>{await go(p);await bas(p);await c();});
+s('L2-look',A,async(p,c)=>{await go(p,'/look/'+day(1));await c('a-5');await go(p,'/look/'+day(2));await c('b-4');});
+s('L2-fiche',A,async(p,c)=>{await go(p,'/vetement/'+g('robefleurie'));await c('a-robe');await go(p,'/vetement/'+g('g2'));await c('b-jean');await go(p,'/vetement/'+g('bottines'));await c('c-bottines');});
+s('L2-ajout',{...A,analysis:{is_garment:true,category:'dress',subtype:'Robe',label:'Robe portefeuille fleurie',color_name:'Rose',color_hex:'#D9A5A0',fit:'regular',material:'Viscose',pattern:'Fleuri',seasons:['spring'],warmth:1,formality:2,confidence:.94}},async(p,c)=>{const im=p.waitForRequest(/analyze-garment/).catch(()=>0);await go(p,'/ajout');for(const[f,n]of[['robefleurie','a-carre'],['haute','b-3-4'],['large','c-paysage']]){const[x]=await Promise.all([p.waitForEvent('filechooser'),p.getByText(/^(Galerie|Changer de photo|Autre photo)$/).last().click()]);await x.setFiles(`${PH}/${f}.jpg`);await wait(2200);await c(n);await go(p,'/ajout',1500);}});
+const duel={prof:{...prof(),onboarded_at:null,answers:{wardrobe:['women']},styles:[]}};
+s('L2-duels',duel,async(p,c)=>{await go(p,'/onboarding/duels');await c('a-premier');const ch=async(n)=>{for(let i=0;i<n;i++){await p.getByLabel(/^Je préfère/).first().click();await wait(650);}};await ch(2);await c('b-troisieme');await lab(p,'Duel précédent');await c('c-retour');const t=await p.innerText('body');console.log('après retour :',(t.match(/Duel \d+ sur \d+/i)||[])[0]);await ch(9);await wait(700);await c('d-resultat');await lab(p,'Revenir au dernier duel');console.log('depuis le résultat :',((await p.innerText('body')).match(/Duel \d+ sur \d+/i)||[])[0]);await ch(1);const w=[];p.on('request',r=>{if(r.url().includes('duel_choices')&&r.method()==='POST')w.push(JSON.parse(r.postData()).length);});await tap(p,'Ajouter mes vêtements',1500);console.log('réponses enregistrées :',w);});
+s('L2-duels-debut',{session:false,...duel,session:undefined},async(p,c)=>{await go(p,'/onboarding/duels');await lab(p,'Retour au questionnaire',1500);await c();});
+module.exports=L;
+// Vrai parcours : questionnaire complet, puis flèche retour au premier duel → dernière question
+s('L2-retour-reel',{session:false,anon:true},async(p,c)=>{await go(p,'/',1500);await tap(p,'Créer mon profil',1500);
+ for(let k=0;k<45;k++){const t=await p.innerText('body');if(/Duel 1 sur/i.test(t))break;const i=p.locator('input');if(await i.count()){await i.last().fill(/appelles/.test(t)?'Camille':'Lyon');await wait(700);await tap(p,'Continuer',650);continue;}
+  const ct=p.getByText(/^(Continuer|Passer|Passer aux duels de looks)$/);if(!(await p.getByRole('checkbox',{checked:true}).count()))await p.getByRole('checkbox').nth(k===1||/rayon/i.test(t)?0:1).click();await wait(750);if(await ct.count()){await ct.last().click().catch(()=>{});await wait(650);}}
+ await lab(p,'Retour au questionnaire',1200);await c();console.log('retour depuis le 1er duel :',((await p.innerText('body')).match(/\d\d\/20/)||[])[0]);});

@@ -59,7 +59,7 @@ export default function HistoryScreen() {
                   </View>
                   <View style={{ flex: 1, gap: 3 }}>
                     <AppText style={{ fontFamily: fonts.display, fontSize: 19 }}>{h.outfit.name}</AppText>
-                    <AppText variant="small" muted style={{ fontSize: 12 }}>{h.tempC != null ? `${h.tempC}° · ` : ''}{h.mood === 'free' ? 'IA libre' : `humeur ${mood}`}</AppText>
+                    <AppText variant="small" muted style={{ fontSize: 12 }}>{h.tempC != null ? `${h.tempC}° · ` : ''}{h.mood === 'free' ? 'au choix du styliste' : `humeur ${mood}`}</AppText>
                   </View>
                 </PressableScale>
               </Animated.View>

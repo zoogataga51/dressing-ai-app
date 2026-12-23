@@ -59,8 +59,8 @@ export default function GarmentScreen() {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: 32 }}>
-        <Animated.View entering={ZoomIn.duration(motion.slow)}>
-          <GarmentTile garment={g} height={260} showLabel={false} iconSize={110} style={{ borderRadius: 28 }} />
+        <Animated.View entering={ZoomIn.duration(motion.slow)} style={{ alignItems: 'center' }}>
+          <GarmentTile garment={g} width={240} radius={28} />
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(80).duration(motion.slow)} style={{ gap: 8 }}>

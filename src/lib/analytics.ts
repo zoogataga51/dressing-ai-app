@@ -27,6 +27,7 @@ export type EventName =
   | 'outfit_viewed'
   | 'outfit_worn'
   | 'outfit_disliked'
+  | 'outfit_undone'
   | 'mood_changed'
   | 'paywall_view'
   | 'paywall_subscribe_tap'

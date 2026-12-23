@@ -260,3 +260,9 @@ B1 bêta gratuite sans limite (FREE_BETA, appli + serveur) ; C1 météo jamais i
 (coordonnées enregistrées) ; C5, C6, C7 lisibilité ; C8 ajout quand l'IA est en panne ; C21 CGU. generate-outfits v8 et
 morning-looks v7 déployées, testées avec un compte temporaire supprimé (0 appel Gemini). Avant/après : docs/audit/lot1.
 Lots 2 à 5 : attendre l'accord du fondateur. À redéposer sur OVH : site/cgu.html.
+
+## 2026-12-23 — [cloud] Audit : lot 2 corrigé (looks et photos), à tester sur iPhone
+Lot 1 validé par le fondateur sur iPhone (tests 1 à 4 ; test 5, grand texte, plus tard). Lot 2 : A1, A3, B4, B7, C2, C3, C4, C17.
+Nouveau paquet expo-image-manipulator (inclus dans Expo Go) : photo gardée entière puis allégée. Avant/après : docs/audit/lot2.
+Décisions : ordre ensuite lot 4, 3, 5. Lot 4 : garder les questions les plus utiles aux looks, les autres facultatives dans le Profil,
+liste à montrer AVANT de coder. Lot 3 : commencer par l'ajout de plusieurs photos d'un coup.

@@ -48,7 +48,7 @@ export type Outfit = {
 export type Mood = 'free' | 'cozy' | 'chic' | 'relaxed' | 'sporty' | 'bold';
 
 export const MOODS: { id: Mood; label: string }[] = [
-  { id: 'free', label: 'IA libre' },
+  { id: 'free', label: 'Surprends-moi' },
   { id: 'cozy', label: 'Chaleureux' },
   { id: 'chic', label: 'Chic' },
   { id: 'relaxed', label: 'Décontracté' },

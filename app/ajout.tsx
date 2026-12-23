@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -8,10 +7,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { AppText } from '@/components/AppText';
 import { ChipRow } from '@/components/ChipRow';
+import { PHOTO_RATIO, WholePhoto } from '@/components/GarmentTile';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { Button, Chip, IconButton, ProgressBar, Screen, Sticker } from '@/components/ui';
 import { analyzeGarment, type GarmentGuess } from '@/lib/ai';
+import { preparePhoto } from '@/lib/photo';
 import { missingForFirstLook } from '@/lib/firstLook';
 import { track } from '@/lib/analytics';
 import { newId, useStore } from '@/state/AppStore';
@@ -54,10 +55,11 @@ export default function AddGarmentScreen() {
       Alert.alert('Autorisation nécessaire', 'Autorise l’accès dans les réglages du téléphone pour ajouter tes vêtements.');
       return;
     }
-    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7, allowsEditing: true, aspect: [1, 1] };
+    // Pas d'écran de recadrage : l'iPhone n'y propose que le carré, qui coupait les vêtements longs.
+    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
     const res = fromCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
     if (res.canceled || !res.assets[0]) return;
-    await analyze(res.assets[0].uri);
+    await analyze(await preparePhoto(res.assets[0]));
   };
 
   const analyze = async (uri: string) => {
@@ -137,12 +139,12 @@ export default function AddGarmentScreen() {
           </View>
         ) : null}
 
-        <View style={{ minHeight: 280, borderRadius: 28, backgroundColor: guess?.colorHex ? guess.colorHex + '55' : colors.surface, borderWidth: photo ? 0 : 2,
+        <View style={{ minHeight: 288, paddingTop: photo ? 58 : 0, paddingBottom: photo ? 16 : 0, borderRadius: 28, backgroundColor: guess?.colorHex ? guess.colorHex + '55' : colors.surface, borderWidth: photo ? 0 : 2,
           borderStyle: 'dashed', borderColor: colors.chipBorder, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           {photo ? (
             <>
-              <Animated.View entering={ZoomIn.springify()} style={{ width: 210, height: 210, borderRadius: 105, overflow: 'hidden', backgroundColor: colors.surface }}>
-                <Image source={{ uri: photo }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+              <Animated.View entering={ZoomIn.springify()} style={{ height: 240, aspectRatio: PHOTO_RATIO, borderRadius: 22, overflow: 'hidden', backgroundColor: colors.surface }}>
+                <WholePhoto source={{ uri: photo }} />
               </Animated.View>
               {scanning ? <ScanLine /> : null}
               <View style={{ position: 'absolute', top: 14, left: 14 }}>

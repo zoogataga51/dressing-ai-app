@@ -87,7 +87,7 @@ export default function WardrobeScreen() {
             <Animated.View key={g.id} entering={FadeInDown.delay(Math.min(k, 9) * 35).duration(motion.base)} layout={LinearTransition}
               style={{ width: tileW }}>
               <PressableScale accessibilityRole="button" accessibilityLabel={g.label} pressedScale={0.95} onPress={() => router.push(`/vetement/${g.id}`)} style={{ gap: 6 }}>
-                <GarmentTile garment={g} height={108} showLabel={false} iconSize={46} />
+                <GarmentTile garment={g} width={tileW} />
                 <AppText variant="smallStrong" numberOfLines={1} style={{ fontSize: 12 }}>{g.label}</AppText>
               </PressableScale>
             </Animated.View>

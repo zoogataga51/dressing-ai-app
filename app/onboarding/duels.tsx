@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import Animated, { FadeInDown, FadeInLeft, FadeInRight, ZoomIn } from 'react-native-reanimated';
 import { AppText } from '@/components/AppText';
 import { PressableScale } from '@/components/PressableScale';
-import { Button, Screen, Sticker } from '@/components/ui';
+import { Button, IconButton, Screen, Sticker } from '@/components/ui';
 import { duelsFor, stylesFromDuels, type DuelLook } from '@/data/duels';
 import { STYLE_OPTIONS_BY_ID } from '@/data/questionnaire';
 import { mix, readableOn } from '@/lib/color';
@@ -60,6 +60,13 @@ export default function DuelsScreen() {
     setI((x) => x + 1);
   };
 
+  // Flèche retour : on revient au duel précédent et on oublie sa réponse ; au premier duel, retour au questionnaire.
+  const back = () => {
+    if (i === 0) { if (router.canGoBack()) router.back(); else router.replace('/onboarding/questionnaire'); return; }
+    setChoices((c) => c.slice(0, -1));
+    setI((x) => x - 1);
+  };
+
   const finish = () => {
     const redo = profile.onboarded; // questionnaire refait depuis le Profil
     setDuels(choices);
@@ -75,7 +82,8 @@ export default function DuelsScreen() {
     return (
       <Screen edges={['top', 'bottom']}>
         <View style={{ flex: 1, padding: 24, justifyContent: 'space-between' }}>
-          <View style={{ gap: 16, paddingTop: 40 }}>
+          <View style={{ gap: 16 }}>
+            <View style={{ marginBottom: 8 }}><IconButton icon="chevronLeft" label="Revenir au dernier duel" onPress={back} /></View>
             <AppText variant="eyebrow">Ton profil de style</AppText>
             <AppText style={{ fontFamily: fonts.display, fontSize: 36, lineHeight: 39 }}>On a cerné ton style.</AppText>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 6 }}>
@@ -102,8 +110,11 @@ export default function DuelsScreen() {
     <Screen edges={['top', 'bottom']}>
       <View style={{ flex: 1, paddingHorizontal: 20, paddingBottom: 12, gap: 16 }}>
         <View style={{ paddingTop: 8, gap: 10 }}>
-          <View style={{ flexDirection: 'row', gap: 3 }}>
-            {duels.map((d, k) => <View key={d.id} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: k < i ? colors.primary : colors.chipBorder }} />)}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <IconButton icon="chevronLeft" label={i === 0 ? 'Retour au questionnaire' : 'Duel précédent'} onPress={back} />
+            <View style={{ flex: 1, flexDirection: 'row', gap: 3 }}>
+              {duels.map((d, k) => <View key={d.id} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: k < i ? colors.primary : colors.chipBorder }} />)}
+            </View>
           </View>
           <AppText variant="eyebrow">Duel {i + 1} sur {duels.length}</AppText>
           <AppText style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 33 }}>Lequel tu porterais ?</AppText>

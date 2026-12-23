@@ -50,7 +50,8 @@ type Store = State & {
   addGarment: (g: Garment) => void;
   updateGarment: (id: string, patch: Partial<Garment>) => void;
   removeGarment: (id: string) => void;
-  wearOutfit: (outfit: Outfit, mood: Mood, tempC?: number) => void;
+  /** Note le look du jour. Renvoie de quoi l'annuler. */
+  wearOutfit: (outfit: Outfit, mood: Mood, tempC?: number) => () => void;
   /** Recharge depuis la base (tirer pour rafraîchir, retour dans l'appli). */
   refresh: () => Promise<void>;
   /** Efface les données de ce téléphone (déconnexion, suppression du compte, fin de la démo). */
@@ -169,12 +170,23 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       const today = localDate();
       const entry: HistoryEntry = { date: today, outfit, mood, tempC };
       const ids = new Set(outfit.garmentIds);
+      const before = stateRef.current;
+      const previous = before.history.find((h) => h.date === today);
+      const lastWorn = new Map(before.wardrobe.map((g) => [g.id, g.lastWornAt]));
       setState((s) => ({
         ...s,
         history: [entry, ...s.history.filter((h) => h.date !== today)],
         wardrobe: s.wardrobe.map((g) => (ids.has(g.id) ? { ...g, lastWornAt: today, wearCount: g.wearCount + 1 } : g)),
       }));
       send({ t: 'worn', entry, rowId: newId() });
+      return () => {
+        setState((s) => ({
+          ...s,
+          history: [...(previous ? [previous] : []), ...s.history.filter((h) => h.date !== today)],
+          wardrobe: s.wardrobe.map((g) => (ids.has(g.id) ? { ...g, lastWornAt: lastWorn.get(g.id), wearCount: Math.max(0, g.wearCount - 1) } : g)),
+        }));
+        send(previous ? { t: 'worn', entry: previous, rowId: newId() } : { t: 'unworn', date: today });
+      };
     },
     refresh: async () => { if (userId) await pull(userId); },
     resetAll: async () => {

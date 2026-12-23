@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { AppText } from '@/components/AppText';
-import { GarmentTile } from '@/components/GarmentTile';
+import { OutfitPhotos } from '@/components/OutfitPhotos';
 import { PressableScale } from '@/components/PressableScale';
 import { IconButton, Screen, Sticker } from '@/components/ui';
 import { outfitTint, readableOn } from '@/lib/color';
@@ -36,8 +36,7 @@ export default function LookScreen() {
   const tint = outfitTint(pieces.map((p) => p.colorHex), colors.background, 0.3);
   const ink = readableOn(tint);
   const d = new Date(entry.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-  const mood = MOODS.find((m) => m.id === entry.mood)?.label ?? 'IA libre';
-  const tileW = (width - 40 - 32 - 8) / 2;
+  const mood = MOODS.find((m) => m.id === entry.mood)?.label;
 
   return (
     <Screen edges={['top', 'bottom']}>
@@ -51,19 +50,15 @@ export default function LookScreen() {
           <View style={{ gap: 6 }}>
             <AppText style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 33 }} color={ink}>{entry.outfit.name}</AppText>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Sticker label={mood} rotate={-3} />
+              {mood && entry.mood !== 'free' ? <Sticker label={mood} rotate={-3} /> : null}
               {entry.tempC != null ? <Sticker tone="highlight" label={`${entry.tempC}°`} rotate={3} /> : null}
             </View>
           </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {pieces.map((p, k) => (
-              <Animated.View key={p.id} entering={FadeInDown.delay(100 + k * motion.stagger).duration(motion.slow)} style={{ width: tileW }}>
-                <PressableScale pressedScale={0.96} accessibilityRole="button" accessibilityLabel={p.label} onPress={() => router.push(`/vetement/${p.id}`)}>
-                  <GarmentTile garment={p} />
-                </PressableScale>
-              </Animated.View>
-            ))}
-          </View>
+          <OutfitPhotos pieces={pieces} width={width - 40 - 32} maxHeight={440} labelColor={ink} wrap={(p, k, tile) => (
+            <Animated.View entering={FadeInDown.delay(100 + k * motion.stagger).duration(motion.slow)}>
+              <PressableScale pressedScale={0.96} accessibilityRole="button" accessibilityLabel={p.label} onPress={() => router.push(`/vetement/${p.id}`)}>{tile}</PressableScale>
+            </Animated.View>
+          )} />
           {pieces.length < entry.outfit.garmentIds.length ? (
             <AppText variant="small" color={ink} style={{ opacity: 0.75 }}>
               {entry.outfit.garmentIds.length - pieces.length > 1

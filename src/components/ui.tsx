@@ -59,15 +59,17 @@ export function Button({ label, onPress, kind = 'primary', icon, loading, disabl
   );
 }
 
-export function IconButton({ icon, onPress, label, filled }: { icon: IconName; onPress?: () => void; label: string; filled?: boolean }) {
+export function IconButton({ icon, onPress, label, filled, disabled }: { icon: IconName; onPress?: () => void; label: string; filled?: boolean; disabled?: boolean }) {
   const { colors } = useTheme();
   return (
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
       onPress={onPress}
       hitSlop={6}
-      style={[styles.iconButton, filled
+      style={[styles.iconButton, disabled && { opacity: 0.35 }, filled
         ? { backgroundColor: colors.inverse }
         : { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.chipBorder }]}
     >
